@@ -1,7 +1,7 @@
 'use strict';
 (() => {
 const $=s=>document.querySelector(s),canvas=$('#world'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const state={view:'flower',phase:BotanicalFlower.bloomPhase,flat:0,dock:0,selected:'all'};
+const state={view:'flower',phase:BotanicalFlower.bloomPhase,flat:0,dock:0,selected:'all',flip:false};
 const disciplines=[
 {id:'architecture',name:'Architecture',part:'Seed',note:'Spatial organisation, material relationships and architectural drawing.',works:[]},
 {id:'immersive',name:'Immersive',part:'Stem',note:'Virtual environments, perception and spatial narrative.',works:[]},
@@ -438,12 +438,14 @@ function setView(view, part) {
   $('#specimen-return').hidden = home;
   $('#modules').hidden = view !== 'pages';
   $('#tile-grid').hidden = view !== 'gallery';
+  $('#flip-grid').hidden = view !== 'gallery';
+  if (view !== 'pages') document.body.style.removeProperty('--page-bg');
   $('#view-word').textContent = view === 'pages' ? 'Gallery' : 'Pages';
   word($('#view-word').textContent);
   $('#view-switch').setAttribute('aria-label', home ? 'Open Pages specimen wall' :
     view === 'pages' ? 'Open metallic gallery' : 'Return to Pages specimen wall');
   $('#collection-label').textContent = view === 'gallery' ? 'THE MATERIAL INDEX' : 'THE HERBARIUM';
-  $('#collection-title').textContent = view === 'gallery' ? 'A constellation of work.' : 'Collected, over time.';
+  $('#collection-title').textContent = view === 'gallery' ? 'A tapestry of work.' : 'Collected, over time.';
   if (!home) {
     state.selected = part || 'all';
     filter();
@@ -486,7 +488,7 @@ function filter(){
   document.querySelectorAll('.metal-card').forEach(el=>{
     const out=focused&&el.dataset.category!==state.selected;
     el.hidden=out;
-    el.classList.toggle('cover-mode',focused&&!out);
+    el.classList.toggle('cover-mode',(focused||state.flip)&&!out&&!el.classList.contains('blank'));
   });
 }
 // Pages: every project is one full-screen slide; scroll-snap moves from one to the next.
@@ -530,6 +532,7 @@ function makeSlide(work, d, index, total) {
 // The slide that fills most of the screen is "current"; the others recede, so moving between them reads as one cut.
 const slideWatch = new IntersectionObserver(entries => {
   for (const e of entries) e.target.classList.toggle('is-current', e.isIntersecting);
+  for (const e of entries) if (e.isIntersecting) document.body.style.setProperty('--page-bg', `var(--cat-${e.target.dataset.category})`);
 }, {rootMargin: '-45% 0px -45% 0px', threshold: 0}); // current = the slide crossing the middle of the screen, however tall it is
 function build(){const nav=$('#module-nav');nav.replaceChildren();for(const [id,name] of [['all','All'],...disciplines.map(d=>[d.id,d.name])]){const b=document.createElement('button');b.dataset.filter=id;b.textContent=name;b.setAttribute('aria-pressed',String(id===state.selected));b.addEventListener('click',()=>{state.selected=id;filter();setNavOpen(false);});nav.append(b);}
 $('#modules').replaceChildren();$('#tile-grid').replaceChildren();thumbnails.clear();let idx=0;
@@ -682,6 +685,25 @@ addEventListener('pointermove', event => {
   parallax.goalY = event.clientY / innerHeight * 2 - 1;
   if (!parallax.frame) parallax.frame = requestAnimationFrame(easeParallax);
 }, {passive: true});
+// Flip: the hand collage turns over, card by card along the diagonal, into the project covers.
+$('#flip-grid').addEventListener('click', () => {
+  state.flip = !state.flip;
+  const button = $('#flip-grid');
+  button.setAttribute('aria-pressed', String(state.flip));
+  button.setAttribute('aria-label', state.flip ? 'Flip back to the hand' : 'Flip the hand into project covers');
+  const cards = [...document.querySelectorAll('#tile-grid .metal-card')];
+  const n = Math.max(1, Math.round(Math.sqrt(cards.length)));
+  const focused = state.selected !== 'all';
+  cards.forEach((card, k) => {
+    const on = (focused || state.flip) && !card.hidden && !card.classList.contains('blank');
+    if (reduced.matches) { card.classList.toggle('cover-mode', on); return; }
+    const delay = ((k % n) + Math.floor(k / n)) * 55;
+    setTimeout(() => {
+      card.classList.add('turning');
+      setTimeout(() => { card.classList.toggle('cover-mode', on); card.classList.remove('turning'); }, 230);
+    }, delay);
+  });
+});
 // Filter bar folds into a turning point-cloud seed when the reader scrolls past it.
 const navSeed = $('#nav-seed');
 const seedCanvas = navSeed.querySelector('canvas');

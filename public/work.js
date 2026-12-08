@@ -86,7 +86,14 @@
   const figures = work.images || [];
   const pair = el('section', 'wk-pair');
   const big = el('figure', 'wk-cover');
-  if (work.cover) {
+  if (work.coverVideo) {
+    // A recorded demo with sound: plays on request, with controls, in place of the cover image.
+    const v = el('video'); v.src = work.coverVideo.src; v.poster = work.coverVideo.poster || work.cover || '';
+    v.controls = true; v.playsInline = true; v.preload = 'metadata';
+    v.setAttribute('aria-label', work.coverVideo.caption || work.title);
+    big.classList.add('has-video'); big.append(v);
+    if (work.coverVideo.caption) big.append(el('figcaption', 'wk-cover-cap', work.coverVideo.caption));
+  } else if (work.cover) {
     const img = el('img'); img.src = work.cover; img.alt = work.title; img.decoding = 'async'; big.append(img);
   } else {
     const canvas = el('canvas'); canvas.setAttribute('aria-hidden', 'true'); big.append(canvas); big.classList.add('poster');
@@ -94,7 +101,7 @@
   }
   const small = el('figure', 'wk-aside-fig');
   // The small image of the pair is the last figure: usually a render or photo, not a title page.
-  const pick = figures.length - 1;
+  const pick = Number.isInteger(work.aside) ? work.aside : figures.length - 1;
   if (pick >= 0) {
     const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', 'Enlarge image ' + (pick + 1));
     const img = el('img'); img.src = figures[pick].src; img.alt = figures[pick].caption || work.title; b.append(img);

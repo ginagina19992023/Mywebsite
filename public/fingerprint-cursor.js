@@ -15,18 +15,43 @@
   const SQUASH = .86;         // the pad is pressed at an angle, so it reads a little narrower
   // Pre-transform once (tilt and squash), then centre on the pad below.
   const ca = Math.cos(TILT), sa = Math.sin(TILT);
+  // Pressure. A real print is darkest where the pad presses hardest: the front and middle.
+  // It fades towards the back of the pad (raw +y; the tip is raw -y) and towards the left
+  // and right edges, until it is gone. Edges are measured against each row's own width.
+  let y0 = Infinity, y1 = -Infinity;
+  for (let i = 1; i < raw.length; i += 3) { y0 = Math.min(y0, raw[i]); y1 = Math.max(y1, raw[i]); }
+  const ROW = 60, rows = new Map();
+  for (let i = 0; i < raw.length; i += 3) {
+    const k = Math.floor(raw[i + 1] / ROW), r = rows.get(k) || [Infinity, -Infinity];
+    r[0] = Math.min(r[0], raw[i]); r[1] = Math.max(r[1], raw[i]); rows.set(k, r);
+  }
+  const smooth = (a, b, t) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
+  const pressure = (px, py) => {
+    const v = (py - y0) / (y1 - y0);                     // 0 = tip, 1 = back of the pad
+    const along = 1 - smooth(.5, 1, v);
+    const r = rows.get(Math.floor(py / ROW)), mid = (r[0] + r[1]) / 2, half = Math.max(1, (r[1] - r[0]) / 2);
+    const across = 1 - smooth(.6, 1.02, Math.abs(px - mid) / half);
+    return along * across;
+  };
   const print = [];
   for (let i = 0; i < raw.length; i += 3) {
+    const p = pressure(raw[i], raw[i + 1]);
+    if (p < .02) continue;
     const x = raw[i] / 1000 * HALF * SQUASH, y = raw[i + 1] / 1000 * HALF;
-    print.push(x * ca - y * sa, x * sa + y * ca, raw[i + 2] / 9);
+    print.push(x * ca - y * sa, x * sa + y * ca, raw[i + 2] / 9, p);
   }
-  const count = print.length / 3;
-  // Centre the pad on the hotspot: the click lands under the middle of the fingertip.
-  let mx = 0, my = 0;
-  for (let i = 0; i < print.length; i += 3) { mx += print[i]; my += print[i + 1]; }
-  mx /= count; my /= count;
-  for (let i = 0; i < print.length; i += 3) { print[i] -= mx; print[i + 1] -= my; }
-
+  const count = print.length / 4;
+  // Hotspot at the fingertip: when you tap a screen, the point you touch is just behind the tip
+  // of the pad, so the print hangs back from the cursor instead of being centred on it.
+  let mx = 0, my = 0, wsum = 0;
+  for (let k = 0, i = 0; k < raw.length; k += 3) {
+    if (pressure(raw[k], raw[k + 1]) < .02) continue;
+    const v = (raw[k + 1] - y0) / (y1 - y0);
+    if (v > .08 && v < .2) { mx += print[i]; my += print[i + 1]; wsum++; }
+    i += 4;
+  }
+  mx /= wsum; my /= wsum;
+  for (let i = 0; i < print.length; i += 4) { print[i] -= mx; print[i + 1] -= my; }
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000';
@@ -44,8 +69,9 @@
 
   const dust = [];   // shed particles
   const stamps = []; // prints left by clicks
-  let x = -999, y = -999, lastX = -999, lastY = -999, visible = false, frame = 0, press = 0, ink = '#263136';
-  const readInk = () => { ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#263136'; };
+  let x = -999, y = -999, lastX = -999, lastY = -999, visible = false, frame = 0, press = 0, ink = '#1c2024';
+  // Ink: Chinese ink on the light theme, white on the dark one.
+  const readInk = () => { ink = document.documentElement.dataset.theme === 'dark' ? '#f4f3ee' : '#1c2024'; };
   readInk();
   document.addEventListener('portfolio-theme-change', readInk);
   const wake = () => { if (!frame) frame = requestAnimationFrame(draw); };
@@ -57,8 +83,8 @@
     if (speed > 1 && lastX > -900) {
       const n = Math.min(40, Math.round(speed * .9));
       for (let k = 0; k < n; k++) {
-        const i = Math.floor(Math.random() * count) * 3;
-        if (print[i + 2] < .25) continue; // shed from the clear ridges
+        const i = Math.floor(Math.random() * count) * 4;
+        if (print[i + 2] < .25 || Math.random() > print[i + 3]) continue; // shed where the pad presses
         dust.push({x: x + print[i], y: y + print[i + 1], vx: -dx * .04 + (Math.random() - .5) * .5, vy: -dy * .04 + (Math.random() - .5) * .5, life: 1});
       }
       if (dust.length > 2200) dust.splice(0, dust.length - 2200);
@@ -76,8 +102,8 @@
   document.addEventListener('mouseleave', () => { visible = false; wake(); });
 
   function drawPrint(px, py, alpha, scale) {
-    for (let i = 0; i < print.length; i += 3) {
-      ctx.globalAlpha = alpha * (.35 + print[i + 2] * .65);
+    for (let i = 0; i < print.length; i += 4) {
+      ctx.globalAlpha = alpha * print[i + 3] * (.35 + print[i + 2] * .65);
       ctx.fillRect(px + print[i] * scale, py + print[i + 1] * scale, 1.1, 1.1);
     }
   }
@@ -98,8 +124,8 @@
       const p = dust[i];
       p.x += p.vx; p.y += p.vy; p.vx *= .95; p.vy = p.vy * .95 - .008; p.life -= .02;
       if (p.life <= 0) { dust.splice(i, 1); continue; }
-      ctx.globalAlpha = p.life * .5;
-      ctx.fillRect(p.x, p.y, 1.2, 1.2);
+      ctx.globalAlpha = p.life * .45;
+      ctx.fillRect(p.x - .6, p.y - .6, 1.2, 1.2);
     }
     ctx.globalAlpha = 1;
     press *= .86;

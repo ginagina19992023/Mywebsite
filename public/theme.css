@@ -22,14 +22,14 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #0c1016;
-  --surface: #151e27;
-  --panel: #121923;
-  --nav-surface: #111820;
-  --overlay-surface: #121923f5;
+  --paper: #0e1013;
+  --surface: #15181c;
+  --panel: #121418;
+  --nav-surface: #101215;
+  --overlay-surface: #121418f2;
   --ink: #e3e9f0;
   --muted: #adbac7;
-  --line: #40505e;
+  --line: #383c42;
   --strong-line: #728696;
   --focus: #a7d9d2;
   --selected: #a9dcd6;
@@ -37,7 +37,8 @@
   --annotation-rule: #748b9b;
   --annotation-line: rgba(170, 199, 211, .47);
   --annotation-active: #b0ded8;
-  --scrim: #070a11aa;
+  --scrim: #08090bb0;
   --button-fill: #dce8ee;
   --button-ink: #182633;
 }
+

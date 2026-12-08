@@ -134,6 +134,12 @@ body:not([data-view=flower]) header>*{pointer-events:auto}
 #module-nav{transition:clip-path .55s cubic-bezier(.6,0,.2,1),opacity .4s}
 body.nav-folded #module-nav{clip-path:inset(0 100% 0 0);opacity:0;pointer-events:none}
 body.nav-folded.nav-open #module-nav{clip-path:inset(0 0 0 0);opacity:1;pointer-events:auto;position:fixed;top:84px;left:calc(3.8% + 58px);right:7%;margin:0}
+/* Phone: the seed opens a narrow vertical list instead of a wrapping row. */
+@media(max-width:760px){
+  body.nav-folded.nav-open #module-nav{top:122px;left:3.8%;right:auto;width:150px;flex-direction:column;flex-wrap:nowrap;gap:0;padding:4px 12px;border:1px solid var(--line)}
+  body.nav-folded.nav-open #module-nav button{text-align:left;padding:9px 0;border-bottom:1px solid var(--line)}
+  body.nav-folded.nav-open #module-nav button:last-child{border-bottom:0}
+}
 #nav-seed{position:fixed;left:3.8%;top:72px;z-index:9;display:grid;justify-items:center;gap:1px;padding:0;
   font:7px 'Courier New',monospace;letter-spacing:.12em;color:var(--muted);opacity:0;transform:scale(.4);transition:opacity .35s,transform .45s}
 #nav-seed canvas{width:44px;height:44px}
@@ -241,3 +247,47 @@ body[data-view=pages] footer{scroll-snap-align:end}
   .slide-figure img,.slide-figure canvas{max-height:42vh}
 }
 @media(prefers-reduced-motion:reduce){html:has(body[data-view=pages]){scroll-snap-type:y proximity}.project-slide{transform:none;opacity:1}}
+
+/* ── Category colours: each discipline has its own ground, a tint taken from the site's palette. */
+:root{--cat-architecture:#e7e6e9;--cat-immersive:#dce6f3;--cat-interaction:#dde9e7;--cat-games:#e6e4f4;--cat-robotics:#ede2f1;
+  --ink-architecture:#86858b;--ink-immersive:#6d89b0;--ink-interaction:#6f8987;--ink-games:#9894bd;--ink-robotics:#9a82a6;--cat-all:var(--paper);--ink-all:var(--ink)}
+:root[data-theme=dark]{--cat-architecture:#19191c;--cat-immersive:#111a28;--cat-interaction:#101b1a;--cat-games:#18162b;--cat-robotics:#1e1422;
+  --ink-architecture:#b8b7bd;--ink-immersive:#a8c4e6;--ink-interaction:#9fbcb9;--ink-games:#c2bfe6;--ink-robotics:#c9b1d4}
+/* Colours sampled from the hand collage: chrome, X-ray blue, sage, lavender, violet. */
+/* Pages: the colour of the current discipline sits on the body, under the flower, not over it. */
+body[data-view=pages]{background:var(--page-bg,var(--paper));transition:none}
+body[data-view=pages] header{background:none}
+
+/* ── About entry: a bare wireframe window, like the HUD around the flower. Faint until pointed at. */
+#about-card{position:fixed;left:3.8%;top:50%;translate:0 -50%;z-index:8;display:block;width:76px;border:1px solid var(--strong-line);
+  background:var(--paper);color:var(--ink);text-decoration:none;opacity:.4;transition:opacity .3s}
+#about-card:hover,#about-card:focus-visible{opacity:1}
+#about-card .ac-bar{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:2px 2px 2px 4px;border-bottom:1px solid var(--strong-line);
+  font:7px/1 'Courier New',monospace;letter-spacing:.08em}
+#about-card .ac-bar i{display:grid;place-items:center;width:9px;height:9px;border:1px solid var(--strong-line);font:normal 8px/1 Arial,sans-serif}
+#about-card .ac-photo{display:block;padding:3px}
+#about-card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(1)}
+@media(max-width:760px){#about-card{left:auto;right:12px;top:auto;bottom:14px;translate:none;width:56px}}
+
+/* ── The note under the flower: faint, small, only on the opening view. */
+#experiment-note{position:fixed;left:50%;bottom:14px;translate:-50% 0;z-index:6;margin:0;width:min(720px,84vw);text-align:center;
+  font:10px/1.5 'Courier New',monospace;letter-spacing:.04em;color:var(--muted);opacity:.55;pointer-events:none}
+body:not([data-view=flower]) #experiment-note{display:none}
+@media(max-width:760px){#experiment-note{bottom:76px;font-size:9px}}
+
+/* ── Flip: a two-faced card that turns with the gallery. */
+#flip-grid{position:absolute;right:7%;bottom:40px;display:flex;align-items:center;gap:12px;padding:0;background:none;border:0;cursor:pointer;color:var(--ink)}
+#flip-grid .flip-card{position:relative;width:78px;height:50px;perspective:300px}
+#flip-grid .face{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;border:1px solid var(--ink);
+  font:10px 'Courier New',monospace;letter-spacing:.16em;transition:transform .7s cubic-bezier(.6,0,.2,1)}
+#flip-grid .front{background:var(--paper);background-image:radial-gradient(var(--ink) .6px,transparent .7px);background-size:5px 5px;color:var(--ink);text-shadow:0 0 4px var(--paper),0 0 2px var(--paper)}
+#flip-grid .back{background:var(--ink);color:var(--paper);transform:rotateY(180deg)}
+#flip-grid[aria-pressed=true] .front{transform:rotateY(-180deg)}
+#flip-grid[aria-pressed=true] .back{transform:rotateY(0)}
+#flip-grid .flip-label{font:11px 'Courier New',monospace;letter-spacing:.18em;display:flex;gap:6px;align-items:center}
+#flip-grid .flip-label i{font-style:normal;display:inline-block;transition:transform .7s}
+#flip-grid:hover .flip-label i{transform:rotate(-180deg)}
+#flip-grid:hover .front{transform:rotateY(-14deg)}
+#flip-grid[aria-pressed=true]:hover .back{transform:rotateY(14deg)}
+body[data-view=gallery] .metal-card.turning{transform:rotateY(90deg)!important;transition:transform .23s ease-in!important}
+@media(max-width:760px){#flip-grid{right:5%;bottom:20px}#flip-grid .flip-card{width:60px;height:40px}}
