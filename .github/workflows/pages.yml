@@ -29,6 +29,10 @@ jobs:
           cp -r public/. _site/
           rm -f _site/admin.html _site/admin.js
           touch _site/.nojekyll
+          # Cache busting: every deploy gives local scripts and styles a new ?v=, so browsers never mix
+          # a new page with yesterday's cached works.js (GitHub Pages caches files for 10 minutes).
+          v="${GITHUB_SHA::8}"
+          find _site -name '*.html' -print0 | xargs -0 sed -E -i "s#((src|href)=\"[^\":?]+\.(js|css))\"#\1?v=$v\"#g"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
