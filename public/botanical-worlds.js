@@ -167,55 +167,50 @@ const PointCloudWorlds = (() => {
       return b;
     }
 
-    // Galaxy: a tilted spiral disk over the curve of a planet. Its rings and arms echo the pit's benches
-    // and haul road, so the open pit unwinds into it.
+    // Galaxy laid flat in the pit's exact footprint: the same rim, the same benched depth (read as a
+    // gravity well), the haul road's spiral becoming the arms and the bench crests becoming orbit rings.
     function galaxy() {
       const b = builder();
-      const centre = {x: .2, y: .75, z: -8.2};
-      const radius = 5.3, tilt = .95, spin = -.32;
-      const ct = Math.cos(tilt), st = Math.sin(tilt), cs = Math.cos(spin), ss = Math.sin(spin);
-      const gauss = () => (random() + random() + random() - 1.5) * .82;
-      // Disk coordinates (a, c) lie in the galactic plane, h along its normal.
-      const place = (a, c, hgt, t) => {
-        const x1 = a * cs - c * ss, z1 = a * ss + c * cs;
-        b.push(centre.x + x1, centre.y + z1 * st * -1 + hgt * ct, centre.z + z1 * ct + hgt * st, t);
+      const step = 1 / (pit.benches + 1.4), reach = pit.benches * step;
+      const well = r => ground - pit.depth * cloudSmooth(Math.max(0, Math.min(1, (1 - r) / reach)));
+      const place = (r, a, lift, t) => {
+        const R = r * rim(a);
+        b.push(pit.x + Math.cos(a) * R * pit.rx, well(r) + lift, pit.z + Math.sin(a) * R * pit.rz, t);
       };
-      const pitch = .44;
-      for (let k = 0; k < 17500; k++) {
+      const gauss = () => (random() + random() + random() - 1.5) * .82;
+      const pitch = .42;
+      for (let k = 0; k < 18000; k++) {
         const arm = k % 4, major = arm < 2;
-        const r = radius * (.08 + .92 * random() ** (major ? .72 : .9));
-        const theta = arm * Math.PI / 2 + (major ? 0 : .35) + Math.log(r / .35) / Math.tan(pitch);
-        const spread = (.16 + .24 * r / radius) * (major ? 1 : 1.5);
-        const a = Math.cos(theta) * r + gauss() * spread, c = Math.sin(theta) * r + gauss() * spread;
-        place(a, c, gauss() * .05, (major ? .62 : .44) + .3 * (1 - r / radius));
+        const r = .06 + .94 * random() ** (major ? .8 : .95);
+        const theta = 3.9 + arm * Math.PI / 2 + (major ? 0 : .4) - Math.log(r / .05) / Math.tan(pitch);
+        const spread = (.018 + .05 * r) * (major ? 1 : 1.5);
+        const a = theta + gauss() * spread / r, rr = Math.max(.02, r + gauss() * spread);
+        place(rr, a, gauss() * .03, (major ? .64 : .46) + .3 * (1 - r));
       }
-      for (let k = 0; k < 6000; k++) {
-        const r = 1.4 * random() ** 1.35, a = random() * tau, e = gauss();
-        place(Math.cos(a) * r, Math.sin(a) * r, e * .10 * (1 - r / 1.4), 1);
+      // Core at the floor of the well.
+      for (let k = 0; k < 5000; k++) {
+        const r = .16 * random() ** 1.4, a = random() * tau;
+        place(r, a, Math.abs(gauss()) * .32 * (1 - r / .16), 1);
       }
-      for (let k = 0; k < 3000; k++) {
-        const r = radius * Math.sqrt(random()) * 1.05, a = random() * tau;
-        place(Math.cos(a) * r, Math.sin(a) * r, gauss() * .12, .26);
+      // Diffuse disk stars.
+      for (let k = 0; k < 4000; k++) place(Math.sqrt(random()), random() * tau, gauss() * .04, .26);
+      // Orbit rings on the old bench crests, dashed like survey lines.
+      for (let k = 0; k < 4500; k++) {
+        const bench = Math.floor(random() * pit.benches), a = random() * tau;
+        if (Math.floor(a / tau * 160) % 3 === 0) { k--; continue; }
+        if (bench % 2) { k--; continue; }
+        place(1 - bench * step, a, 0, .34);
       }
-      // Measured orbit rings, like the crest lines of the pit benches.
-      for (let k = 0; k < 3500; k++) {
-        const ring = 1 + Math.floor(random() * 5), a = random() * tau;
-        if (Math.floor(a / tau * 180) % 3 === 0) { k--; continue; }
-        const r = radius * ring / 5 * 1.08;
-        place(Math.cos(a) * r, Math.sin(a) * r, 0, .30);
+      // Outer halo where the pit rim met the ground.
+      for (let k = 0; k < 4000; k++) {
+        const a = random() * tau, r = rim(a) * (1.03 + random() * .55);
+        const x = pit.x + Math.cos(a) * r * pit.rx, z = pit.z + Math.sin(a) * r * pit.rz;
+        if (z > 1.3 || Math.abs(x) > 9.4) { k--; continue; }
+        b.push(x, ground + gauss() * .05, z, .14 + .3 * random() ** 4);
       }
-      // Star field behind.
-      for (let k = 0; k < 3000; k++)
+      // Star field above.
+      for (let k = 0; k < 3500; k++)
         b.push((random() * 2 - 1) * 10, -.6 + random() * 5.6, -9 - random() * 4, .18 + .5 * random() ** 6);
-      // Planet limb: latitude scan lines curving away under the flower.
-      const planet = 34;
-      for (let k = 0; k < 8500; k++) {
-        const row = Math.floor(random() * 46);
-        const z = 1.2 - row * .27 - (random() - .5) * .01;
-        const x = (random() * 2 - 1) * 9.4;
-        const y = ground - (x * x + (z + 2) * (z + 2)) / (2 * planet);
-        b.push(x, y, z, .2 + .24 * (row % 5 === 0));
-      }
       return b;
     }
 
@@ -240,6 +235,7 @@ const PointCloudWorlds = (() => {
   }
 
   const mix = (a, b, t) => a + (b - a) * t;
+  const cloudSmooth = t => t * t * (3 - 2 * t);
 
   function regionalKey(x, y, z) {
     const axis = (value, min, max) => Math.max(0, Math.min(63, Math.floor((value - min) / (max - min) * 64)));
