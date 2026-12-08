@@ -3,19 +3,20 @@
 const $=s=>document.querySelector(s),canvas=$('#world'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const state={view:'flower',phase:BotanicalFlower.bloomPhase,flat:0,dock:0,selected:'all'};
 const disciplines=[
-{id:'architecture',name:'Architecture',part:'Stem',note:'Spatial organisation, material relationships and architectural drawing.',works:[['The Urban Oasis','Public aquatic centre / individual studio'],['The Grounds Creeper','Housing and infrastructure / individual project']]},
-{id:'robotics',name:'Robotics',part:'Leaf',note:'Physical prototypes, robotic behaviour and hands-on iteration.',works:[['Dual-arm Robotic Bartender','SO-101 / system development and prototyping']]},
-{id:'interaction',name:'Interaction',part:'Heart',note:'Interfaces and sensing systems built around human experience.',works:[['SkiSole','Wearable sensing / movement analysis'],['Gesture-detecting Gloves','Textile sensing / interaction prototype']]},
-{id:'immersive',name:'Immersive',part:'Petal',note:'Virtual environments, perception and spatial narrative.',works:[['Echo Within','VR puzzle experience'],['Seiglu','3D scanning / VR reconstruction']]},
-{id:'games',name:'Games',part:'Seed',note:'Playable systems, narrative sequences and collaborative experiments.',works:[['Rolling Through Mokki','Game jam / collaborative project'],['Veggie Vengeance','Game jam / collaborative project']]}
+{id:'architecture',name:'Architecture',part:'Seed',note:'Spatial organisation, material relationships and architectural drawing.',works:[['The Urban Oasis','Public aquatic centre / individual studio'],['The Grounds Creeper','Housing and infrastructure / individual project']]},
+{id:'immersive',name:'Immersive',part:'Stem',note:'Virtual environments, perception and spatial narrative.',works:[['Echo Within','VR puzzle experience'],['Seiglu','3D scanning / VR reconstruction']]},
+{id:'interaction',name:'Interaction',part:'Leaf',note:'Interfaces and sensing systems built around human experience.',works:[['SkiSole','Wearable sensing / movement analysis'],['Gesture-detecting Gloves','Textile sensing / interaction prototype']]},
+{id:'games',name:'Games',part:'Petal',note:'Playable systems, narrative sequences and collaborative experiments.',works:[['Rolling Through Mokki','Game jam / collaborative project'],['Veggie Vengeance','Game jam / collaborative project']]},
+{id:'robotics',name:'Robotics',part:'Heart',note:'Physical prototypes, robotic behaviour and hands-on iteration.',works:[['Dual-arm Robotic Bartender','SO-101 / system development and prototyping']]}
 ];
 const cloud = BotanicalFlower;
 const software = canvas.getContext('2d', {alpha: true});
 const hotspots = [...document.querySelectorAll('[data-part]')];
-const landmarkIndex = {architecture: 0, robotics: 1, immersive: 2, interaction: 3, games: 4};
-const worlds = PointCloudWorlds.make(52000);
-const daylightWorlds = [[75, 105, 88], [102, 101, 113], [70, 101, 126], [124, 101, 83], [78, 116, 87]];
-const nightWorlds = [[124, 163, 145], [151, 151, 174], [117, 157, 196], [172, 142, 117], [112, 171, 136]];
+const landmarkIndex = {immersive: 0, interaction: 1, games: 2, robotics: 3, architecture: 4};
+const worlds = PointCloudWorlds.make(42000);
+const daylightWorlds = [[58, 88, 70], [98, 90, 82], [52, 72, 98], [118, 90, 62], [66, 98, 74]];
+const nightWorlds = [[130, 172, 150], [176, 166, 152], [140, 170, 210], [190, 160, 126], [128, 182, 146]];
+const worldBuckets = Array.from({length: 16}, () => []);
 const eraStarts = [0, 1.46, 3.98, 5.62, 6.91, cloud.cycle];
 const sceneNames = ['Woodland', 'Colonnade', 'City / Cyborg', 'Open-pit terraces', 'Regrowth'];
 const phaseStarts = [0, .1, .43, 1.12, 1.97, 3.40, 4.43, 5.17, 5.90, 6.65, 7.65];
@@ -25,8 +26,8 @@ const phaseName = $('#phase-name');
 const sceneScale = $('#scene-scale');
 const cursor = {x:0, y:0, nextX:0, nextY:0, impulse:0, target:0};
 const annotationRails = [
-  [['immersive', .28, -27], ['robotics', .58, 4], ['games', .76, 39]],
-  [['interaction', .31, -34], ['architecture', .64, 25]]
+  [['games', .28, -27], ['interaction', .56, 4], ['architecture', .78, 39]],
+  [['robotics', .31, -34], ['immersive', .66, 25]]
 ];
 const annotations = new Map(hotspots.map(button => [button.dataset.part, button]));
 let w, h, dpr, frame = 0, frameTime = 0, lastPaint = 0;
@@ -34,6 +35,7 @@ let landmarks = [];
 let gesture = null;
 let activePart;
 let idleTimer = 0, idleAfter = 0, idleYaw = 0, breeze = 0, breezeTime = 0;
+let cyborg = null;
 
 function resize() {
   w = innerWidth;
@@ -45,40 +47,35 @@ function resize() {
   requestDraw();
 }
 
-function paintLandscape(ctx, points, color, cos, sin, weight, partner, progress = 0, entering = false) {
-  const density = w < 560 ? 12 : 6;
+// Scatter-and-rebuild transition: every point leaves its form, drifts as loose dust and settles into the next one.
+function paintWorld(ctx, from, to, progress, ink, cos, sin, weight) {
+  const step = w < 560 ? 3 : 1;
   const radius = Math.min(145, Math.max(83, h * .17));
   const radiusSquared = radius * radius;
   const pointerStrength = reduced.matches ? 0 : cursor.impulse;
-  ctx.fillStyle = `rgb(${color.join(',')})`;
-  for (let k = 0; k < points.length; k += density) {
-    let x = points[k], height = points[k + 1], z = points[k + 2];
-    let transition = 1;
-    if (partner) {
-      const dx = partner[k]-x, dy = partner[k+1]-height, dz = partner[k+2]-z;
-      const local = dx*dx + dy*dy + dz*dz*.37 < 1.58;
-      if (local && entering) continue;
-      if (local) {
-        x += dx*progress;
-        height += dy*progress + Math.sin(progress*Math.PI)*.107;
-        z += dz*progress;
-      } else {
-        const grain = ((k%83)/83);
-        const amount = cloud.smooth(grain*.27, .73+grain*.27, progress);
-        transition = entering ? amount : 1-amount;
-        if (transition < .005) continue;
-        height += (1-transition)*(.24+grain*.11);
-        x += (entering ? 1 : -1)*(1-transition)*.18*Math.sign(x);
-      }
+  for (const bucket of worldBuckets) bucket.length = 0;
+  const A = from.position, B = to?.position;
+  const centre = w * .5, unit = Math.min(w, h);
+  for (let k = 0; k < from.tone.length; k += step) {
+    const o = k * 3;
+    let x = A[o], y = A[o + 1], z = A[o + 2], tone = from.tone[k];
+    if (B && progress > 0) {
+      const grain = ((k * 2654435761) >>> 0) / 4294967296;
+      const local = cloud.smooth(grain * .38, grain * .38 + .62, progress);
+      const loose = Math.sin(local * Math.PI);
+      const n1 = ((k * 40503) % 997) / 997 - .5, n2 = ((k * 9301) % 991) / 991 - .5, n3 = ((k * 7907) % 983) / 983 - .5;
+      x = cloud.mix(x, B[o], local) + loose * (n1 * 1.5 + Math.sin(local * 5 + k) * .2);
+      y = cloud.mix(y, B[o + 1], local) + loose * (.55 + n2 * 1.1);
+      z = cloud.mix(z, B[o + 2], local) + loose * n3 * 1.5;
+      tone = cloud.mix(tone, to.tone[k], local) * (1 - loose * .45);
     }
     const worldX = x * cos + z * sin;
     const back = (-x * sin + z * cos) + 2;
-    const worldY = (height + .8) * .92 - back * .38 - .8;
-    const depth = 6.4 - ((height + .8) * .38 + back * .92 - 2) * .47;
-    let px = w * .5 + worldX * .92 * h / depth;
+    const worldY = (y + .8) * .92 - back * .38 - .8;
+    const depth = 6.4 - ((y + .8) * .38 + back * .92 - 2) * .47;
+    if (depth < .6) continue;
+    let px = centre + worldX * .92 * h / depth;
     let py = h * .52 - worldY * .85 * h / depth;
-    const clearance = Math.abs(px - w * .5) / Math.min(w, h);
-    const strength = .040 + .38 * cloud.smooth(.13, .47, clearance);
     let lift = 0;
     if (pointerStrength > .006) {
       const dx = px - cursor.x, dy = py - cursor.y;
@@ -93,32 +90,37 @@ function paintLandscape(ctx, points, color, cos, sin, weight, partner, progress 
       }
     }
     if (px < -3 || px > w + 3 || py < -3 || py > h + 3) continue;
-    ctx.globalAlpha = (strength + lift) * weight * transition;
-    ctx.fillRect(px, py, 1.06 + lift * 1.1, 1.06 + lift * 1.1);
+    const clearance = Math.abs(px - centre) / unit + Math.max(0, h * .2 - py) / unit;
+    const alpha = (.13 + .55 * cloud.smooth(.08, .40, clearance) + lift) * tone * weight;
+    const bucket = Math.min(15, Math.floor(alpha * 20));
+    if (bucket > 0) worldBuckets[bucket].push(px, py);
   }
+  ctx.fillStyle = `rgb(${ink.join(',')})`;
+  const size = w < 560 ? 1.25 : 1.1;
+  for (let v = 1; v < worldBuckets.length; v++) {
+    const list = worldBuckets[v];
+    if (!list.length) continue;
+    ctx.globalAlpha = v / 20;
+    for (let j = 0; j < list.length; j += 2) ctx.fillRect(list[j], list[j + 1], size, size);
+  }
+  ctx.globalAlpha = 1;
 }
 
+let eraState = {index: 0, next: 1, progress: 0};
 function drawWorld(ctx, yaw) {
-  const weight = (1 - state.flat) * (1 - cloud.seedFocus(state.phase) * .28);
+  const weight = (1 - state.flat) * (1 - cloud.seedFocus(state.phase) * .22);
   if (weight < .005) return;
   const index = eraStarts.findIndex((_, i) => state.phase < eraStarts[i + 1]);
   const next = (index + 1) % worlds.length;
   const stage = (state.phase - eraStarts[index]) / (eraStarts[index + 1] - eraStarts[index]);
-  const progress = cloud.smooth(.78, 1, stage);
+  const progress = cloud.smooth(.64, 1, stage);
+  eraState = {index, next, progress};
   const angle = Math.sin(yaw) * .15;
-  const cos = Math.cos(angle), sin = Math.sin(angle);
   const colors = PortfolioTheme.dark ? nightWorlds : daylightWorlds;
-  if (progress < .005) paintLandscape(ctx, worlds[index], colors[index], cos, sin, weight);
-  else {
-    const ink = colors[index].map((channel,i) => Math.round(cloud.mix(channel,colors[next][i],progress)));
-    paintLandscape(ctx, worlds[index], ink, cos, sin, weight, worlds[next], progress);
-    paintLandscape(ctx, worlds[next], colors[next], cos, sin, weight, worlds[index], progress, true);
-  }
-  ctx.globalAlpha = 1;
-  const presence = index === 2 ? cloud.smooth(0,.22,stage)*(1-progress) : next === 2 ? progress*.22 : 0;
-  BotanicalCyborg.paint(ctx,w,h,index===2 ? stage : 0,weight*presence,PortfolioTheme.dark);
+  const ink = colors[index].map((channel, i) => Math.round(cloud.mix(channel, colors[next][i], progress)));
+  paintWorld(ctx, worlds[index], worlds[next], progress, ink, Math.cos(angle), Math.sin(angle), weight);
   if (state.view === 'flower') {
-    const label = sceneNames[progress > .68 ? next : index];
+    const label = sceneNames[progress > .5 ? next : index];
     if (sceneName.textContent !== label) sceneName.textContent = label;
   }
 }
@@ -128,6 +130,7 @@ function draw() {
   ctx.clearRect(0, 0, w, h);
   const dragYaw = state.phase / cloud.cycle * Math.PI * 2 + .60;
   drawWorld(ctx, dragYaw);
+  cyborg = BotanicalCyborg.paint(ctx, w, h, {phase: state.phase, alpha: (1 - state.flat) * .62, dark: PortfolioTheme.dark, yaw: dragYaw});
   const scale = Math.min(w * .76 / 2.05, h * .67 / 2.64);
   const seedZoom = cloud.seedFocus(state.phase) * (1 - state.flat);
   const closeScale = Math.min(w * .74, h * .54);
@@ -147,6 +150,8 @@ function draw() {
   });
   if (state.view !== 'flower') return;
   paintAnnotations(ctx);
+  paintInstruments(ctx);
+  updateHud(dragYaw);
 }
 
 function paintAnnotations(ctx) {
@@ -157,7 +162,7 @@ function paintAnnotations(ctx) {
   const horizon = h - (small ? 62 : 58);
   annotationRails.forEach((rail, side) => {
     const stage = state.phase;
-    const city = small ? 0 : cloud.smooth(3.97,4.45,stage) * (1-cloud.smooth(5.28,5.63,stage));
+    const city = 0;
     const rightEdge = cloud.mix(edge, Math.max(26,w*.038), city);
     const cardX = side === 0 ? edge : w - rightEdge - cardWidth;
     let last = 0;
@@ -165,7 +170,7 @@ function paintAnnotations(ctx) {
       const button = annotations.get(name);
       const mark = landmarks[landmarkIndex[name]];
       const active = activePart === button;
-      const visible = mark.visible || (name === 'games' && state.phase > 1.25 && state.phase < 5.8);
+      const visible = mark.visible || (name === 'architecture' && state.phase > 1.25 && state.phase < 5.8);
       const upperBound = horizon - gap * (rail.length - slot - 1);
       const lowerBound = Math.min(upperBound, Math.max(small ? 90 : 106, last + gap));
       const y = Math.max(lowerBound, Math.min(upperBound, visible ? mark.y + offset : h * restingHeight));
@@ -193,16 +198,74 @@ function paintAnnotations(ctx) {
   });
 }
 
+const hudChecks = [...document.querySelectorAll('#hud-checklist li')];
+const hudReadout = $('#hud-readout');
+const hudMarker = $('#hud-marker');
+const hudEra = $('#hud-era');
+let hudKey = '';
+function updateHud(yaw) {
+  const phaseIndex = phaseStarts.findLastIndex(start => state.phase >= start);
+  const degrees = (((yaw + idleYaw) * 180 / Math.PI) % 360 + 360) % 360;
+  const key = phaseIndex + '|' + degrees.toFixed(1) + '|' + eraState.index;
+  if (key === hudKey) return;
+  hudKey = key;
+  const checkIndex = Math.min(hudChecks.length - 1, Math.max(0, phaseIndex - 1));
+  hudChecks.forEach((item, i) => {
+    item.classList.toggle('done', i < checkIndex);
+    item.classList.toggle('now', i === checkIndex);
+  });
+  hudReadout.textContent = `YAW ${degrees.toFixed(1).padStart(5, '0')}°  T ${(state.phase / cloud.cycle).toFixed(3)}`;
+  hudMarker.style.left = `${state.phase / cloud.cycle * 100}%`;
+  hudEra.textContent = `ERA 0${eraState.index + 1}/05`;
+}
+
+// Small technical marks drawn on the canvas: origin, and leaders to the android.
+function paintInstruments(ctx) {
+  const ruleInk = PortfolioTheme.dark ? 'rgba(190,206,214,.55)' : 'rgba(52,66,72,.55)';
+  const textInk = PortfolioTheme.dark ? 'rgba(214,226,232,.78)' : 'rgba(36,46,52,.78)';
+  ctx.lineWidth = .7;
+  ctx.strokeStyle = ruleInk;
+  ctx.fillStyle = textInk;
+  ctx.font = `${w < 650 ? 7 : 8}px "Courier New", monospace`;
+  const origin = landmarks[4];
+  if (origin && w >= 650) {
+    const ox = origin.x + 64, oy = origin.y + 22;
+    ctx.beginPath();
+    ctx.moveTo(ox - 5, oy); ctx.lineTo(ox + 5, oy); ctx.moveTo(ox, oy - 5); ctx.lineTo(ox, oy + 5);
+    ctx.stroke();
+    ctx.fillText('0.000  0.000  0.000', ox + 9, oy + 3);
+  }
+  if (cyborg && cyborg.presence > .35 && cyborg.hand && !reduced.matches) {
+    ctx.globalAlpha = cloud.smooth(.35, .8, cyborg.presence);
+    const [hx, hy] = cyborg.hand;
+    const lx = Math.max(16, Math.min(w - 170, hx - (w < 650 ? 60 : 150))), ly = Math.max(70, hy - 58);
+    ctx.beginPath();
+    ctx.moveTo(hx, hy); ctx.lineTo(lx + 118, ly + 4); ctx.lineTo(lx, ly + 4);
+    ctx.stroke();
+    ctx.strokeRect(hx - 3, hy - 3, 6, 6);
+    ctx.fillText(`UNIT F-02  REACH ${cyborg.reach.toFixed(2)}`, lx, ly);
+    if (cyborg.head && w >= 650) {
+      const [ex, ey] = cyborg.head;
+      const tx = Math.min(w - 150, ex + 95), ty = Math.max(78, ey - 8);
+      ctx.beginPath();
+      ctx.moveTo(ex + 10, ey); ctx.lineTo(tx - 6, ty - 3); ctx.lineTo(tx + 120, ty - 3);
+      ctx.stroke();
+      ctx.fillText('ANDROID / SUBJECT 02', tx, ty + 8);
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
 function requestDraw() {
   if (!frame) frame = requestAnimationFrame(tick);
 }
 
 function resetIdle() {
   clearTimeout(idleTimer);
-  idleAfter = performance.now() + 1700;
+  idleAfter = performance.now() + 1100;
   if (!reduced.matches && !gesture && state.view === 'flower' && !document.hidden &&
-      state.phase > .81 && state.phase < 6.27) {
-    idleTimer = setTimeout(requestDraw, 1700);
+      state.phase > .6 && state.phase < 6.4) {
+    idleTimer = setTimeout(requestDraw, 1100);
   }
 }
 
@@ -221,10 +284,11 @@ function tick(time) {
   cursor.x = blend(cursor.x, cursor.nextX, .025);
   cursor.y = blend(cursor.y, cursor.nextY, .025);
   const idle = !reduced.matches && !gesture && !document.hidden && state.view === 'flower' &&
-    state.phase > .81 && state.phase < 6.27 && time >= idleAfter;
-  if (idle) idleYaw = (idleYaw + elapsed * .000058) % (Math.PI * 2);
-  breeze = reduced.matches || gesture ? 0 : blend(breeze, idle ? 1 : 0, .0045);
+    state.phase > .6 && state.phase < 6.4 && time >= idleAfter;
+  breeze = reduced.matches || gesture ? 0 : blend(breeze, idle ? 1 : 0, .0035);
   if (breeze > 0) breezeTime += elapsed / 1000;
+  // At rest the flower breathes and turns a little on its own, then settles back when dragged.
+  idleYaw = breeze * .17 * Math.sin(breezeTime * .31);
   if (!idle || time - lastPaint > 29) {
     draw();
     lastPaint = time;
@@ -351,6 +415,8 @@ function setView(view, part) {
   resetIdle();
   requestDraw();
   scrollTo({top: 0, behavior: 'instant'});
+  navSeed.hidden = home;
+  foldNav();
   if (part) setTimeout(() => {
     if (state.view === 'pages') $('#module-' + part)?.scrollIntoView({behavior: reduced.matches ? 'instant' : 'smooth'});
   }, reduced.matches ? 0 : 700);
@@ -372,10 +438,26 @@ function thumb(canvas, index) {
 }
 function details(work,discipline){$('#detail-type').textContent=discipline.name+' / '+work[1];$('#detail-title').textContent=work[0];const body=$('#detail-body');body.replaceChildren();const p=document.createElement('p');p.textContent='This project is part of my archive. Original images, a clear description of my contribution, and process documentation are being collected.';body.append(p);if(work.url){const a=document.createElement('a');a.href=work.url;a.textContent='Read the published case study';body.append(a);}const note=document.createElement('p');note.textContent='The botanical image is a navigation study, not an image of this project.';body.append(note);$('#detail').showModal();}
 $('#close-detail').addEventListener('click',()=>$('#detail').close());$('#detail').addEventListener('close',()=>document.querySelectorAll('.flipped').forEach(b=>b.classList.remove('flipped')));$('#detail').addEventListener('click',e=>{if(e.target===$('#detail')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
-function filter(){document.querySelectorAll('#module-nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===state.selected)));document.querySelectorAll('.module,.metal-card').forEach(el=>el.hidden=state.selected!=='all'&&el.dataset.category!==state.selected);}
-function build(){const nav=$('#module-nav');nav.replaceChildren();for(const [id,name] of [['all','All'],...disciplines.map(d=>[d.id,d.name])]){const b=document.createElement('button');b.dataset.filter=id;b.textContent=name;b.setAttribute('aria-pressed',String(id===state.selected));b.addEventListener('click',()=>{state.selected=id;filter();});nav.append(b);}
+function filter(){
+  document.querySelectorAll('#module-nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===state.selected)));
+  document.querySelectorAll('.module').forEach(el=>el.hidden=state.selected!=='all'&&el.dataset.category!==state.selected);
+  // The collage stays whole: cells outside the filter dim instead of leaving holes.
+  document.querySelectorAll('.metal-card').forEach(el=>{
+    const out=state.selected!=='all'&&el.dataset.category!==state.selected;
+    el.classList.toggle('dimmed',out);
+    el.tabIndex=out?-1:0;
+  });
+}
+function build(){const nav=$('#module-nav');nav.replaceChildren();for(const [id,name] of [['all','All'],...disciplines.map(d=>[d.id,d.name])]){const b=document.createElement('button');b.dataset.filter=id;b.textContent=name;b.setAttribute('aria-pressed',String(id===state.selected));b.addEventListener('click',()=>{state.selected=id;filter();setNavOpen(false);});nav.append(b);}
 $('#modules').replaceChildren();$('#tile-grid').replaceChildren();thumbnails.clear();let idx=0;
-disciplines.forEach(d=>{const section=document.createElement('section');section.id='module-'+d.id;section.dataset.category=d.id;section.className='module';const heading=document.createElement('div');heading.className='module-heading';const title=document.createElement('h2');title.textContent=d.name;const label=document.createElement('span');label.textContent=d.part.toUpperCase()+' / '+d.name.toUpperCase();heading.append(title,label);section.append(heading);const study=document.createElement('canvas');study.className='module-study';study.setAttribute('aria-hidden','true');section.append(study);thumb(study,disciplines.indexOf(d));const quote=document.createElement('p');quote.className='module-statement';quote.textContent=({architecture:'Spaces shaped by material, use and human life.',robotics:'From a physical gesture to a system that responds.',interaction:'Small interfaces. Human consequences.',immersive:'A place can be imagined, entered and remembered.',games:'Rules become experiences when someone begins to play.'})[d.id];section.append(quote);const grid=document.createElement('div');grid.className='specimen-grid';
+disciplines.forEach(d=>{const section=document.createElement('section');section.id='module-'+d.id;section.dataset.category=d.id;section.className='module';const heading=document.createElement('div');heading.className='module-heading';const title=document.createElement('h2');title.textContent=d.name;const label=document.createElement('span');label.textContent=d.part.toUpperCase()+' / '+d.name.toUpperCase();heading.append(title,label);section.append(heading);
+const order=disciplines.indexOf(d)+1;
+const meta=document.createElement('div');meta.className='module-meta';
+meta.innerHTML=`<span>FILE <b>0${order}</b>/0${disciplines.length}</span><span>WORKS <b>${String(d.works.length).padStart(2,'0')}</b></span><span>STATUS <b>COLLECTING</b></span>`;
+for(const item of ['DRAWINGS','MODELS','PHOTOS','PROCESS']){const e=document.createElement('span');e.className='evidence';e.textContent=item;meta.append(e);}
+const rule=document.createElement('span');rule.className='module-rule';rule.setAttribute('aria-hidden','true');
+const hatch=document.createElement('span');hatch.className='module-hatch';hatch.setAttribute('aria-hidden','true');
+section.append(meta,rule,hatch);const study=document.createElement('canvas');study.className='module-study';study.setAttribute('aria-hidden','true');section.append(study);thumb(study,disciplines.indexOf(d));const quote=document.createElement('p');quote.className='module-statement';quote.textContent=({architecture:'Spaces shaped by material, use and human life.',robotics:'From a physical gesture to a system that responds.',interaction:'Small interfaces. Human consequences.',immersive:'A place can be imagined, entered and remembered.',games:'Rules become experiences when someone begins to play.'})[d.id];section.append(quote);const grid=document.createElement('div');grid.className='specimen-grid';
 d.works.forEach(work => {
   const index = idx++;
   for (const gallery of [false, true]) {
@@ -387,6 +469,11 @@ d.works.forEach(work => {
       card.style.setProperty('--bx', (index % 3) * 50 + '%');
       card.style.setProperty('--by', (Math.floor(index / 3) % 3) * 50 + '%');
       GalleryHand.bind(card, index);
+      const code = document.createElement('span');
+      code.className = 'cell-code';
+      code.setAttribute('aria-hidden', 'true');
+      code.textContent = 'ABC'[index % 3] + (Math.floor(index / 3) + 1) + ' / ' + d.name.slice(0, 4).toUpperCase();
+      card.append(code);
     } else {
       const canvas = document.createElement('canvas');
       canvas.setAttribute('aria-hidden', 'true');
@@ -427,6 +514,45 @@ document.addEventListener('portfolio-theme-change', () => {
 const servedSite = location.protocol !== 'file:' && !document.body.hasAttribute('data-standalone');
 if(servedSite)fetch('/api/site-data').then(r=>{if(!r.ok)throw Error('No project API');return r.json();}).then(data=>{if(!Array.isArray(data.projects)||!data.projects.length)return;data.projects.forEach(p=>{const text=String(p.category||'').toLowerCase(),d=disciplines.find(d=>text.includes(d.id))||disciplines[2];if(!d.works.some(w=>w[0]===p.title))d.works.push([p.title,p.category||'Published project']);const work=d.works.find(w=>w[0]===p.title);work.url='/project/'+encodeURIComponent(p.slug);});build();}).catch(()=>{});
 let revision='';if(servedSite)setInterval(async()=>{try{const r=await fetch('revision.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const s=(await r.text()).trim();if(revision&&s!==revision)location.reload();revision=s;}catch{}},1800);
+// Filter bar folds into a turning point-cloud seed when the reader scrolls past it.
+const navSeed = $('#nav-seed');
+const seedCanvas = navSeed.querySelector('canvas');
+let seedFrame = 0, seedAngle = 0;
+function setNavOpen(open) {
+  document.body.classList.toggle('nav-open', open);
+  navSeed.setAttribute('aria-expanded', String(open));
+}
+function paintSeed() {
+  seedFrame = 0;
+  const c = seedCanvas.getContext('2d');
+  c.clearRect(0, 0, 88, 88);
+  c.fillStyle = PortfolioTheme.dark ? '#e2d3bf' : '#5a4a3c';
+  const cos = Math.cos(seedAngle), sin = Math.sin(seedAngle);
+  for (let i = 0; i < 420; i++) {
+    const a = i * 2.39996, y = i / 419 * 2 - 1, r = Math.sqrt(1 - y * y);
+    const x = Math.cos(a) * r * 26, z = Math.sin(a) * r * 9, py = y * 17 + x * .35;
+    const px = x * cos + z * sin, depth = -x * sin + z * cos;
+    c.globalAlpha = .35 + .5 * (depth + 26) / 52;
+    c.fillRect(44 + px, 44 - py, 1.4, 1.4);
+  }
+  if (document.body.classList.contains('nav-folded') && !reduced.matches) {
+    seedAngle += .025;
+    seedFrame = requestAnimationFrame(paintSeed);
+  }
+}
+function foldNav() {
+  const folded = state.view !== 'flower' && scrollY > ($('.collection-heading')?.offsetHeight || 300) - 40;
+  if (folded === document.body.classList.contains('nav-folded')) return;
+  document.body.classList.toggle('nav-folded', folded);
+  navSeed.hidden = !folded && state.view === 'flower';
+  if (!folded) setNavOpen(false);
+  cancelAnimationFrame(seedFrame);
+  paintSeed();
+}
+addEventListener('scroll', foldNav, {passive: true});
+navSeed.addEventListener('click', () => setNavOpen(!document.body.classList.contains('nav-open')));
+document.addEventListener('portfolio-theme-change', paintSeed);
+
 addEventListener('pagehide',()=>{cancelAnimationFrame(frame);clearTimeout(idleTimer);frame=0;});
 addEventListener('pageshow',()=>{resetIdle();requestDraw();});
 })();

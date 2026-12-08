@@ -67,9 +67,10 @@ const BotanicalFlower = (() => {
   const darkInks = inkStyles(night);
   const batches = lightInks.map(() => []);
   const pose = new Float32Array(3);
+  let fade = 1;
   const projected = new Float32Array(3);
   const landmarks = [
-    [0, -.54, .02], [-.34, -.65, .19], [.75, .70, .05],
+    [0, -.98, .02], [-.34, -.36, .19], [.75, .70, .05],
     [0, .82, .55], [0, baseY, 0]
   ].map(([x, y, z], part) => {
     let nearest = part === 4 ? surfaceCount : 0;
@@ -93,6 +94,8 @@ const BotanicalFlower = (() => {
       gather: smooth(5.93, 6.64, phase),
       stemGather: smooth(6.09, 6.55, phase),
       fall: smooth(6.66, 7.62, phase),
+      bow: smooth(4.55, 6.05, phase),
+      decay: smooth(6.02, 6.95, phase),
       radicle: smooth(.10, .77, phase),
       shoot: smooth(.42, 1.43, phase),
       shell: 1 - smooth(.45, 1.26, phase),
@@ -100,8 +103,9 @@ const BotanicalFlower = (() => {
         const direction=part*Math.PI/3-.14;
         const wilt=smooth(4.40+delay*.66,5.34+delay*.56,phase);
         const release=smooth(5.16+delay,6.05+delay*.39,phase);
+        const land=smooth(5.30+delay*.9,6.25+delay*.5,phase);
         const angle = release * (part%2 ? -.82 : .63);
-        return {wilt,release, x:Math.cos(direction),z:Math.sin(direction),rollX:Math.cos(angle),rollY:Math.sin(angle)};
+        return {wilt,release,land, x:Math.cos(direction),z:Math.sin(direction),rollX:Math.cos(angle),rollY:Math.sin(angle)};
       })
     };
   }
@@ -136,14 +140,24 @@ const BotanicalFlower = (() => {
       const drop=petal.release;
       const foldX = petal.x*.26, foldY=throatY+.20;
       const px=x-foldX, py=y-foldY;
-      x=foldX+px*petal.rollX-py*petal.rollY + drop*(petal.x*.39+.075);
-      y=foldY+px*petal.rollY+py*petal.rollX - drop**1.57*(.70+.15*petal.z);
-      z+=drop*(petal.z*.38)+(grains[i]-.5)*drop*drop*.23;
+      x=foldX+px*petal.rollX-py*petal.rollY + drop*(petal.x*.30+.05);
+      y=foldY+px*petal.rollY+py*petal.rollX - drop*.18;
+      z+=drop*(petal.z*.28);
+      if (petal.land > 0) {
+        // The released petal drifts down in a flutter and settles flat on the soil.
+        const t = petal.land, flutter = Math.sin(t * Math.PI);
+        const rest = baseY + .012 + (grains[i] - .5) * .018;
+        const cx = petal.x * (.55 + .25 * grains[i]), cz = petal.z * (.42 + .2 * grains[i]) + .12;
+        x = mix(x, cx + (x - foldX) * .55, t) + Math.sin(t * 7 + petals[i]) * flutter * .09;
+        z = mix(z, cz + (z - throatZ) * .45, t) + Math.cos(t * 6 + petals[i] * 2) * flutter * .06;
+        y = mix(y, rest + (y - foldY) * .04, t * t * (3 - 2 * t));
+      }
     } else if (part === 3) {
-      y -= stage.wilt*.22;
+      y -= stage.wilt*.10;
       x *= 1-.20*stage.wilt;
     } else if (part === 1) {
-      y -= stage.wilt * Math.hypot(x, z) * .32;
+      y -= stage.wilt * Math.hypot(x, z) * .42;
+      x *= 1 - .18 * stage.wilt;
       const unfolding = .25 + .75 * smooth(.91, 2.14, stage.phase - (y - baseY) * .37);
       x *= unfolding;
       z *= unfolding;
@@ -165,18 +179,45 @@ const BotanicalFlower = (() => {
         }
       }
     }
-    const seedY = mix(.12,baseY,stage.fall);
+    fade = 1;
+    if (part === 2 && stage.breathe) {
+      const tip = Math.min(1, Math.hypot(x, z - throatZ));
+      const swell = 1 + stage.breathe * tip;
+      x *= swell;
+      z = throatZ + (z - throatZ) * swell;
+      y += stage.breathe * tip * .25;
+    }
+    // The flower head bows from the upper stem as it ages.
+    if (part !== 4 && stage.bow > 0 && !(part === 2 && stage.petals[petals[i]].land > .02)) {
+      const bend = stage.bow * .62 * smooth(-.55, .45, y);
+      const py = y + .45, c = Math.cos(bend), s = Math.sin(bend);
+      const ny = py * c - z * s, nz = py * s + z * c;
+      y = ny - .45;
+      z = nz;
+      x += stage.bow * .05 * smooth(-.2, .6, y);
+    }
+    // Stem and leaves dry out and crumble into the soil, top first.
+    if (part < 2 && stage.decay > 0) {
+      const height = Math.max(0, Math.min(1, (y - baseY) / 2.2));
+      const local = smooth(.05 + (1 - height) * .45 + grains[i] * .2, .45 + (1 - height) * .45 + grains[i] * .2, stage.decay);
+      if (local > 0) {
+        const drift = sampleGrain(i, 31) - .5, side = sampleGrain(i, 77) - .5;
+        x += drift * .55 * local + Math.sin(local * 5 + i) * .03 * local;
+        z += side * .45 * local;
+        y = mix(y, baseY - .015 - sampleGrain(i, 5) * .03, local ** 1.6);
+        fade = 1 - smooth(.55, 1, local);
+      }
+    }
+    const seedY = mix(.18,baseY,stage.fall);
     const seedTargetY = stage.phase > 5.6 ? seedY : baseY;
     const split = part === 4 ? stage.radicle * stage.shell * .035 * Math.sign(seedShape[point]) : 0;
-    const gather = part < 2 ? stage.stemGather : stage.gather;
-    const orbit = Math.sin(gather*Math.PI)*(part===4 ? 0 : .07 + grains[i]*.10);
-    pose[0] = mix(x, seedShape[point], gather) + split;
+    // Only the heart contracts into the new seed; petals and stem return to the soil.
+    const gather = part === 3 || part === 4 ? stage.gather : 0;
+    const swirl = part === 3 ? Math.sin(gather * Math.PI) * (.035 + grains[i] * .05) : 0;
+    const seedZ = part === 3 || (part === 4 && stage.phase > 5.6) ? stage.bow * .16 * (1 - stage.fall) : 0;
+    pose[0] = mix(x, seedShape[point], gather) + split + swirl * Math.sin(i * goldenAngle + gather * 4);
     pose[1] = mix(y, seedTargetY + seedShape[point + 1], gather);
-    pose[2] = mix(z, seedShape[point + 2], gather);
-    if (orbit > .001) {
-      pose[0] += orbit*Math.sin(i*goldenAngle);
-      pose[2] += orbit*Math.cos(i*goldenAngle);
-    }
+    pose[2] = mix(z, seedShape[point + 2] + seedZ, gather) + swirl * Math.cos(i * goldenAngle + gather * 4);
   }
 
   function sampleGrain(i, salt) {
@@ -270,8 +311,9 @@ const BotanicalFlower = (() => {
     stage.sway = Math.sin(stage.breezeTime * 1.02);
     stage.crosswind = Math.sin(stage.breezeTime * .71 + .88);
     stage.gust = Math.sin(stage.breezeTime * 1.83 + .44);
-    const collapse = 1 - smooth(6.15, 6.65, phase);
-    const stemFade = 1 - smooth(6.03, 6.38, phase);
+    stage.breathe = stage.breeze * .022 * Math.sin(stage.breezeTime * 1.25);
+    const petalFade = 1 - smooth(6.45, 7.05, phase);
+    const heartFade = 1 - smooth(6.32, 6.62, phase);
     const heartEmergence = smooth(.34, .86, stage.open);
     const shellEmergence = Math.max(stage.shell, smooth(6.20, 6.59, phase));
     const step = frame.step ?? 1;
@@ -288,10 +330,11 @@ const BotanicalFlower = (() => {
       if (part === 1) emergence = smooth(.94 + growthHeight * 1.04, 1.27 + growthHeight * 1.04, phase);
       if (part === 2) emergence = stage.bud;
       if (part === 3) emergence = heartEmergence;
-      const visibility = part === 4 ? emergence : emergence * (part < 2 ? stemFade : collapse);
+      const visibility = part === 4 ? emergence : emergence * (part < 2 ? 1 : part === 2 ? petalFade : heartFade);
       if (visibility < .012 || (visibility < .9 && grains[i] > visibility + .075)) continue;
       if (part === 2 && stage.open < .8 && grains[i] > .33 + stage.open) continue;
       position(i, stage);
+      if (fade < .99 && grains[i] > fade) continue;
       const drift = part === 2 && i % 23 === 0 ? smooth(.65, 1, stage.open) * (1 - stage.gather) * (1 - view.flat) : 0;
       const x = pose[0] + drift * pose[0] * (.06 + .18 * grains[i]);
       const y = pose[1] + drift * (grains[i] - .43) * .44;
@@ -304,6 +347,7 @@ const BotanicalFlower = (() => {
       if (part === 4) strength = .43 + .28 * grains[i];
       if (drift > .1) strength *= .29;
       const color = part === 2 && grains[i] < stage.wilt*.88 ? 6 :
+        part < 2 && grains[i] < stage.wilt * .55 + stage.decay * .5 ? 6 :
         part === 2 && (drift > .1 || light > .49) ? 5 : part;
       const shade = Math.min(7, Math.max(0, Math.floor(strength * visibility * 8)));
       const size = particleScale * perspective * (drift > .1 ? .62 : .64 + grains[i] * .61);
@@ -322,7 +366,7 @@ const BotanicalFlower = (() => {
       project(...pose, view);
       return {
         x: projected[0], y: projected[1],
-        visible: part === 4 ? stage.shell > .45 || phase > 6.4 : stage.grow > .38 && collapse > .4 && (part < 2 || stage.open > .31)
+        visible: part === 4 ? stage.shell > .45 || phase > 6.4 : stage.grow > .38 && phase < 6.1 && (part < 2 || stage.open > .31) && (part !== 2 || phase < 5.3)
       };
     });
   }

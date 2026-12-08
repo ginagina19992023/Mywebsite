@@ -94,3 +94,62 @@ body:not([data-view=flower]) .scene-instrument{display:none!important}
   #scene-instrument{left:6%;bottom:3%;font-size:8px}
   #scene-scale{right:6%;bottom:3%;font-size:8px}
 }
+
+/* Instrument layer: small technical marks around the specimen. */
+#hud{position:fixed;inset:0;z-index:2;pointer-events:none;font:8px/1.55 'Courier New',monospace;letter-spacing:.08em;color:var(--muted)}
+body:not([data-view=flower]) #hud{display:none}
+.hud-meta{position:absolute;left:3.8%;top:52px;display:grid}
+.hud-meta span:first-child{color:var(--ink)}
+.hud-boxes{display:flex;gap:3px;margin-top:4px}
+.hud-boxes i{width:5px;height:5px;border:1px solid var(--annotation-rule)}
+.hud-boxes i.on{background:var(--annotation-rule)}
+#hud-checklist{position:absolute;left:3.8%;top:118px;margin:0;padding:0;list-style:none}
+#hud-checklist li{white-space:nowrap;opacity:.62}
+#hud-checklist li::before{content:'\25A1\2014 [';letter-spacing:0}
+#hud-checklist li::after{content:']'}
+#hud-checklist li.done{opacity:.9}
+#hud-checklist li.done::before{content:'\25A0\2014 ['}
+#hud-checklist li.now{opacity:1;color:var(--ink)}
+#hud-checklist li.now::before{content:'\25A0\2014\2014['}
+.hud-top{position:absolute;top:31px;left:50%;transform:translateX(-50%);display:flex;gap:16px;align-items:center}
+.hud-cross{font-size:11px;color:var(--ink)}
+.hud-rule{position:absolute;right:3.8%;bottom:calc(5% + 44px);width:200px}
+.hud-rule-labels{display:flex;justify-content:space-between}
+.hud-ticks{position:relative;height:9px;margin:3px 0;border-bottom:1px solid var(--annotation-rule);
+  background:repeating-linear-gradient(90deg,var(--annotation-rule) 0 1px,transparent 1px 10px) bottom/100% 4px no-repeat,
+  repeating-linear-gradient(90deg,var(--annotation-rule) 0 1px,transparent 1px 50px) bottom/100% 9px no-repeat}
+#hud-marker{position:absolute;top:-6px;width:0;height:0;margin-left:-4px;border:4px solid transparent;border-top:5px solid var(--ink);border-bottom:0}
+.hud-reg{position:absolute;font-size:12px;line-height:1;color:var(--annotation-rule)}
+.hud-reg-a{left:1.6%;top:1.8%}.hud-reg-b{right:1.6%;top:1.8%}.hud-reg-c{left:1.6%;bottom:1.8%}.hud-reg-d{right:1.6%;bottom:1.8%}
+.hud-hatch{position:absolute;left:3.8%;bottom:calc(5% + 40px);width:34px;height:22px;border:1px solid var(--annotation-rule);
+  background:repeating-linear-gradient(135deg,var(--annotation-rule) 0 1px,transparent 1px 5px)}
+@media(max-width:1099px){#hud-checklist,.hud-hatch{display:none}}
+@media(max-width:649px){.hud-top,.hud-meta span:nth-child(2){display:none}.hud-rule{width:130px;bottom:calc(3% + 38px);right:6%}.hud-reg{display:none}.hud-meta{top:44px;left:6%}}
+
+/* Pages and Gallery: header sits on paper while the archive scrolls beneath. */
+body:not([data-view=flower]) header{background:linear-gradient(var(--paper) 70%,transparent);padding-bottom:18px}
+body:not([data-view=flower]) header>*{pointer-events:auto}
+
+/* The filter bar folds into a turning seed once the reader scrolls on. */
+#module-nav{transition:clip-path .55s cubic-bezier(.6,0,.2,1),opacity .4s}
+body.nav-folded #module-nav{clip-path:inset(0 100% 0 0);opacity:0;pointer-events:none}
+body.nav-folded.nav-open #module-nav{clip-path:inset(0 0 0 0);opacity:1;pointer-events:auto;position:fixed;top:84px;left:calc(3.8% + 58px);right:7%;margin:0}
+#nav-seed{position:fixed;left:3.8%;top:72px;z-index:9;display:grid;justify-items:center;gap:1px;padding:0;
+  font:7px 'Courier New',monospace;letter-spacing:.12em;color:var(--muted);opacity:0;transform:scale(.4);transition:opacity .35s,transform .45s}
+#nav-seed canvas{width:44px;height:44px}
+body.nav-folded #nav-seed{opacity:1;transform:none}
+body.nav-open #nav-seed span{color:var(--selected)}
+
+/* Archive marks inside each module. */
+.module-meta{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:6px 22px;margin:22px 0 0;padding:8px 0;max-width:620px;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:9px/1.5 'Courier New',monospace;letter-spacing:.08em;color:var(--muted)}
+.module-meta b{font-weight:400;color:var(--ink)}
+.module-meta .evidence::before{content:'\25A1\2014 '}
+.module-rule{position:relative;z-index:2;display:block;width:min(420px,60%);height:8px;margin-top:10px;border-bottom:1px solid var(--annotation-rule);
+  background:repeating-linear-gradient(90deg,var(--annotation-rule) 0 1px,transparent 1px 12px) bottom/100% 4px no-repeat}
+.module-hatch{position:absolute;right:7%;top:84px;width:46px;height:30px;border:1px solid var(--annotation-rule);
+  background:repeating-linear-gradient(135deg,var(--annotation-rule) 0 1px,transparent 1px 6px)}
+.module-hatch::after{content:'+';position:absolute;left:-16px;top:-14px;font:11px 'Courier New',monospace;color:var(--annotation-rule)}
+body[data-view=gallery] .metal-card .cell-code{position:absolute;left:6px;top:5px;z-index:2;font:8px 'Courier New',monospace;letter-spacing:.08em;color:var(--muted);mix-blend-mode:multiply}
+:root[data-theme=dark] body[data-view=gallery] .metal-card .cell-code{mix-blend-mode:normal}
+body[data-view=gallery] .metal-card.dimmed{opacity:.14;pointer-events:none;filter:grayscale(1)}

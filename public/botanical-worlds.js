@@ -1,186 +1,218 @@
 'use strict';
 
+// Point models sampled from CC0 meshes (see model-points.js) plus procedural ground.
+const PointModels = (() => {
+  const cache = new Map();
+  function get(name) {
+    if (cache.has(name)) return cache.get(name);
+    const source = ModelPoints[name];
+    const bytes = Uint8Array.from(atob(source.data), ch => ch.charCodeAt(0));
+    const view = new DataView(bytes.buffer);
+    const count = bytes.length / 8;
+    const position = new Float32Array(count * 3);
+    const shade = new Float32Array(count);
+    const crease = new Uint8Array(count);
+    for (let i = 0; i < count; i++) {
+      for (let c = 0; c < 3; c++) position[i * 3 + c] = view.getInt16(i * 8 + c * 2, true) / 32767;
+      shade[i] = bytes[i * 8 + 6] / 255;
+      crease[i] = bytes[i * 8 + 7];
+    }
+    const model = {count, position, shade, crease, extent: source.extent};
+    cache.set(name, model);
+    return model;
+  }
+  return {get};
+})();
+
 const PointCloudWorlds = (() => {
   const tau = Math.PI * 2;
+  const ground = -1.55;
 
-  function make(count = 48000) {
+  function make(count = 42000) {
     let seed = 611;
     const random = () => {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
       return seed / 4294967296;
     };
-    const pick = items => items[Math.floor(random() * items.length)];
-    const terrain = (x, z) => -1.55 + .19 * Math.sin(x * .69 + z * .33) + .12 * Math.cos(z * .82);
-    const trees = [
-      [-3.55, -1.8, 2.44, 1.18], [-5.45, -3.45, 2.65, 1.25],
-      [-2.35, -5.25, 2.19, .78], [-6.25, -6.1, 1.92, 1.05],
-      [3.24, -2.1, 2.28, 1.04], [4.95, -3.45, 2.98, 1.20],
-      [2.55, -5.85, 1.74, .82], [6.55, -5.3, 2.25, 1.19]
-    ].map(([x,z,height,width], index) => ({
-      x, z, height, width, base: terrain(x,z), lean: (index % 2 ? -.12 : .20),
-      branches: Array.from({length:7}, (_, branch) => ({
-        angle: branch * 2.399963 + index * .71,
-        base: .40 + branch * .055, length: width * (.55 + random() * .56),
-        rise: height * (.19 + random() * .18), width: width * (.31 + random() * .22)
-      }))
-    }));
 
-    function stoneBlock(x, y, z, width, height, depth) {
-      const face = Math.floor(random()*5), u = random()-.5, v = random()-.5;
-      if (face < 2) return [x+u*width, y+v*height, z+(face ? -1 : 1)*depth*.5];
-      if (face < 4) return [x+(face === 2 ? 1 : -1)*width*.5, y+u*height, z+v*depth];
-      return [x+u*width, y+height*.5, z+v*depth];
+    function builder() {
+      const xyz = [], tone = [];
+      const push = (x, y, z, t) => { xyz.push(x, y, z); tone.push(t); };
+      // Places a sampled model: its base sits at y, sized to the requested height.
+      function model(name, n, {x, y = ground, z, height, rotate = 0, squash = 1, stretch = 1}) {
+        const m = PointModels.get(name);
+        const scale = height / (m.extent[1] * 2);
+        const c = Math.cos(rotate), s = Math.sin(rotate);
+        const start = Math.floor(random() * m.count);
+        for (let k = 0; k < n; k++) {
+          const i = (start + k * 7919) % m.count;
+          const px = m.position[i * 3] * stretch, py = m.position[i * 3 + 1] * squash, pz = m.position[i * 3 + 2] * stretch;
+          push(x + (px * c + pz * s) * scale, y + (py + m.extent[1] * squash) * scale, z + (-px * s + pz * c) * scale,
+            .42 + .38 * m.shade[i] + (m.crease[i] ? .30 : 0));
+        }
+      }
+      return {xyz, tone, push, model};
     }
 
-    function woodedPoint(regrowth = false) {
-      const mode = random();
-      if (mode < (regrowth ? .55 : .26)) {
-        const z = -1 - Math.floor(random()*40)*.21 + (random()-.5)*.075;
-        const x = (random()-.5)*17.8;
-        const edge = Math.abs(x + .52*Math.sin(z*.63));
-        const y = terrain(x,z) + (edge > 1.16 ? .16*Math.sin(x*.48)*Math.cos(z*.45) : -.16);
-        return [x,y,z];
+    // Scan-line terrain: regular rows read as a measured surface instead of noise.
+    function scanTerrain(b, n, height, {rows = 64, near = 1.2, far = -11.5, width = 9.2, skip} = {}) {
+      for (let k = 0; k < n; k++) {
+        const row = Math.floor(random() * rows);
+        const z = near + (far - near) * row / (rows - 1) + (random() - .5) * .012;
+        const x = (random() * 2 - 1) * width;
+        if (skip && skip(x, z)) { k--; continue; }
+        b.push(x, height(x, z), z, .22 + .22 * (row % 4 === 0));
       }
-      const tree = pick(trees);
-      const growth = regrowth ? .27 + .38 * (tree.width-.75) : 1;
-      const angle = random()*tau, t = random(), height = tree.height*growth;
-      const trunkBase = tree.base;
-      if (mode < (regrowth ? .65 : .37)) {
-        const radius = (.11*(1-t)**.83+.015)*growth;
-        return [
-          tree.x + tree.lean*t*t + radius*Math.cos(angle),
-          trunkBase+t*height,
-          tree.z + .13*Math.sin(t*3.2)*t + radius*Math.sin(angle)
-        ];
-      }
-      const b = pick(tree.branches);
-      const ax = Math.cos(b.angle), az = Math.sin(b.angle);
-      const reach = b.length*growth;
-      const forkY = trunkBase + b.base*height;
-      const rise = b.rise*growth;
-      if (mode < (regrowth ? .72 : .50)) {
-        const bark = growth*(.063*(1-t)**.77+.013);
-        const offset = t**.92 * reach;
-        return [
-          tree.x + ax*offset + az*Math.cos(angle)*bark + tree.lean*b.base,
-          forkY + rise*t**.72 + Math.sin(angle)*bark,
-          tree.z + az*offset - ax*Math.cos(angle)*bark
-        ];
-      }
-      const lobe = Math.floor(random()*5);
-      const lon = random()*tau, u = random()*2-1;
-      const shell = (.57 + .43 * random()**.3) * (.91 + .14*Math.sin(lon*5 + u*7 + lobe));
-      const span = b.width*growth*(.61 + .17*(lobe%3));
-      const radius = Math.sqrt(1-u*u) * shell * span;
-      const branchOffset = reach*(.66 + lobe*.10);
-      return [
-        tree.x+ax*branchOffset+az*(lobe-2)*span*.22+Math.cos(lon)*radius,
-        forkY+rise*(.82+lobe*.14)+u*span*.94,
-        tree.z+az*branchOffset-ax*(lobe-2)*span*.22+Math.sin(lon)*radius
+    }
+
+    const hills = (x, z) => ground + .16 * Math.sin(x * .52 + z * .37) + .11 * Math.cos(z * .9 - x * .2) +
+      .045 * Math.max(0, -z - 3.5) ** 1.35 + .05 * Math.abs(x) ** .9 * (z < -2 ? 1 : .3);
+
+    function woodland() {
+      const b = builder();
+      scanTerrain(b, 12500, hills);
+      b.model('mountains', 6500, {x: .4, y: -1.2, z: -12.2, height: 3.6, stretch: 1, squash: .9});
+      const trees = [
+        ['spruce', -3.4, -3.2, 2.0], ['ash', -5.6, -4.8, 2.2], ['larch', -2.5, -7.0, 2.4], ['spruce', -7.0, -7.6, 2.5],
+        ['ash', 3.5, -3.6, 2.0], ['spruce', 5.5, -5.2, 2.4], ['larch', 2.7, -7.6, 2.3], ['ash', 7.0, -8.2, 2.3],
+        ['spruce', -4.6, -10.0, 1.9], ['larch', 4.8, -10.4, 2.0]
       ];
+      trees.forEach(([name, x, z, height], i) => b.model(name, i < 8 ? 2500 : 1500,
+        {x, z, y: hills(x, z) - .03, height, rotate: i * 1.7}));
+      return b;
     }
 
-    function templePoint() {
-      const mode = random();
-      if (mode < .47) {
-        const column = Math.floor(random()*14);
-        const side = column % 2 ? 1 : -1;
-        const x = side * (1.72 + Math.floor(column/2)%4*.81);
-        const z = -2.25 - Math.floor(column/8)*1.52;
-        const t = random(), theta = random()*tau;
-        if (t > .91 || t < .095) return stoneBlock(x,t>.5 ? 1.16 : -1.27,z,.48,.15,.49);
-        const radius = (.156+.022*Math.cos(theta*16))*(1-.13*t);
-        return [x+Math.cos(theta)*radius,-1.36+t*2.61,z+Math.sin(theta)*radius];
-      }
-      if (mode<.63) {
-        const step=Math.floor(random()*5);
-        return stoneBlock(0,-1.72+step*.087,-2.85,10.52-step*.32,.078,3.4-step*.22);
-      }
-      if (mode<.77) return stoneBlock(0,1.30,-2.85,9.79,.22,1.04);
-      if (mode<.88) {
-        const x=(random()-.5)*9.76;
-        const edge=1.57+(1-Math.abs(x)/4.88)*1.15;
-        return [x,edge-random()*.13,-2.41+(random()-.5)*.16];
-      }
-      const side = random()<.5?-1:1, angle = random()*Math.PI, r = 1+random()*.13;
-      return [side*5.14+Math.cos(angle)*r,-.38+Math.sin(angle)*r,-3.2+random()*.4];
+    function classical() {
+      const b = builder();
+      scanTerrain(b, 7500, (x, z) => ground + .02 * Math.sin(x * 3) * (Math.abs(x) > 6 ? 1 : 0), {rows: 52});
+      b.model('parthenon', 13000, {x: -4.4, z: -7.6, height: 2.3, rotate: .42});
+      b.model('aqueduct', 8000, {x: 4.9, z: -7.0, height: 2.5, rotate: -.42});
+      b.model('ruins', 7000, {x: 5.6, z: -2.8, height: 1.3, rotate: -.5});
+      b.model('colosseum', 6500, {x: -.4, z: -12.2, height: 1.7, rotate: .3});
+      return b;
     }
 
-    const towers = Array.from({length:31}, (_, i) => {
-      const side = i%2 ? 1 : -1, row = Math.floor(i/10);
-      const x = side*(1.86+Math.floor(i/2)%5*.92+row*.26);
-      return {x,z:-2.3-row*2.03-(i%4)*.18, width:.59+random()*.36,
-        height:1.58+random()*2.48, depth:.56+random()*.52};
-    });
-    function cityPoint() {
-      const building = pick(towers), mode = random();
-      const {x,z,width,height,depth} = building;
-      if (mode < .63) {
-        const column = Math.floor(random()*8);
-        const floor = Math.floor(random()*Math.ceil(height/.155));
-        const w = (column+.5)/8-.5 +(random()-.5)*.065;
-        const y = -1.55+Math.min(height,(floor+.45)*.155 + (random()-.5)*.079);
-        if (random()<.73) return [x+w*width,y,z+depth*.5];
-        return [x+width*.5,y,z+w*depth];
+    function city() {
+      const b = builder();
+      // Street grid: avenues and cross streets as scan lines.
+      for (let k = 0; k < 6000; k++) {
+        const along = random() < .55;
+        const line = Math.floor(random() * 9);
+        if (along) b.push((line - 4) * 2.1 + (random() - .5) * .02, ground, 1.2 - random() * 12.6, .32);
+        else b.push((random() * 2 - 1) * 9.2, ground, 1 - line * 1.45 + (random() - .5) * .02, .32);
       }
-      if (mode < .83) return stoneBlock(x,-1.55+height*.5,z,width,height,depth);
-      if (mode < .93) {
+      const towers = [
+        ['apartment', -3.9, -4.4, 2.1, .28], ['apartment', 4.2, -4.8, 2.3, -.22], ['artdeco', -2.4, -8.6, 3.4, .1],
+        ['artdeco', 2.9, -9.6, 3.7, -.4], ['tower', -6.6, -6.8, 2.7, .5], ['apartment', 6.8, -7.6, 2.6, .1],
+        ['tower', .5, -11.6, 3.2, .2], ['artdeco', -5.6, -11.0, 3.1, .7], ['apartment', -7.8, -3.6, 1.8, .9],
+        ['tower', 7.8, -3.4, 2.0, -.6], ['artdeco', 6.2, -11.4, 3.0, .3]
+      ];
+      towers.forEach(([name, x, z, height, rotate]) => b.model(name, 3270, {x, z, height, rotate}));
+      return b;
+    }
+
+    // Open pit: benches drawn as crest and toe lines, hatched faces and a haul road.
+    const pit = {x: 0, z: -5.2, rx: 7.6, rz: 4.3, benches: 11, depth: 3.0};
+    const rim = a => 1 + .055 * Math.sin(3 * a + 1) + .035 * Math.sin(5 * a - .4);
+    function pitPoint(b, k, mode, regrowth) {
+      const a = random() * tau;
+      const bench = Math.floor(random() * pit.benches);
+      const step = 1 / (pit.benches + 1.4);
+      const crest = (1 - bench * step) * rim(a);
+      const toe = crest - step * .42;
+      const top = ground - bench * pit.depth / pit.benches;
+      const bottom = top - pit.depth / pit.benches;
+      const at = (r, y, t) => b.push(pit.x + Math.cos(a) * r * pit.rx, y, pit.z + Math.sin(a) * r * pit.rz, t);
+      if (mode < .30) at(crest, top, .62);
+      else if (mode < .46) at(toe, bottom, .46);
+      else if (mode < .70) {
+        const hatch = Math.round(a / tau * 260) / 260 * tau;
         const t = random();
-        return [x+(random()-.5)*.046,-1.55+height+t*.41,z+(random()-.5)*.05];
-      }
-      const rz = -1.7-random()*9, rx=(random()-.5)*14.5;
-      return [rx,-1.54,rz];
-    }
-
-    function minePoint() {
-      const mode = random(), angle = random()*tau;
-      if (mode < .14) {
-        const t = random(), a = .64+t*tau*2.4, r = .72+t*3.97;
-        const verge = (mode < .1 ? .10 : -.10) + (random()-.5)*.026;
-        return [Math.cos(a)*(r+verge)*1.53,-2.94+t*1.59,Math.sin(a)*(r+verge)*.87-3.48];
-      }
-      const bench = Math.floor(random()*13);
-      const lip = .62+bench*.30;
-      const strata = Math.sin(angle*5+bench*.41)*.043+Math.cos(angle*9)*.028;
-      let radius = lip+strata;
-      let y = -3.02+bench*.132 + .022*Math.sin(angle*4+bench);
-      if (mode < .45) {
-        y += random()*.128;
-        radius += .023*Math.sin(y*38 + angle*7);
+        const r = mix(crest, toe, t) * rim(hatch) / rim(a);
+        b.push(pit.x + Math.cos(hatch) * r * pit.rx, mix(top, bottom, t), pit.z + Math.sin(hatch) * r * pit.rz, .36);
+      } else if (mode < .80) {
+        const r = mix(toe, toe - step * .58, random());
+        at(r, bottom + (random() - .5) * .01, regrowth ? .34 : .22);
+      } else if (mode < .92) {
+        // Haul road: a ramp spiralling down the wall with two edge lines.
+        const t = random();
+        const angle = 3.9 - t * tau * 1.25;
+        const r = (1 - t * pit.benches * step * .98) * rim(angle) - step * .2;
+        const edge = random() < .5 ? 0 : step * .32;
+        b.push(pit.x + Math.cos(angle) * (r - edge) * pit.rx, ground - t * pit.depth + .012,
+          pit.z + Math.sin(angle) * (r - edge) * pit.rz, .66);
       } else {
-        radius += random()*.275;
-        y += (random()-.5)*.025;
+        const r = rim(a) * (1.03 + random() * .55);
+        const x = pit.x + Math.cos(a) * r * pit.rx, z = pit.z + Math.sin(a) * r * pit.rz;
+        if (z > 1.3 || Math.abs(x) > 9.4) return pitPoint(b, k, mode, regrowth);
+        b.push(x, ground + .03 * Math.sin(x * 2.1 + z), z, .28);
       }
-      const z = Math.sin(angle)*radius*.89 - 3.5;
-      return [Math.cos(angle)*radius*(1.56+.065*Math.cos(angle*3))+.30*Math.sin(angle),y,z];
+    }
+    function roadAt(t) {
+      const step = 1 / (pit.benches + 1.4);
+      const angle = 3.9 - t * tau * 1.25;
+      const r = (1 - t * pit.benches * step * .98) * rim(angle) - step * .36;
+      return {x: pit.x + Math.cos(angle) * r * pit.rx, y: ground - t * pit.depth, z: pit.z + Math.sin(angle) * r * pit.rz, angle};
     }
 
-    const sample = [
-      () => woodedPoint(false),
-      templePoint,
-      cityPoint,
-      minePoint,
-      () => random()<.29 ? minePoint() : woodedPoint(true)
-    ];
-    return sample.map(read => {
-      const points = Array.from({length:count}, read);
-      // Space-filling order keeps points in approximately corresponding local regions between scenes.
-      const ordered = points.map(point => [regionalKey(point), point]);
-      ordered.sort((a,b) => a[0]-b[0]);
-      const output = new Float32Array(count*3);
-      for (let i=0; i<count; i++) output.set(ordered[i][1], i*3);
-      return output;
+    function mine() {
+      const b = builder();
+      for (let k = 0; k < 28500; k++) pitPoint(b, k, random(), false);
+      [.12, .38, .63].forEach((t, i) => {
+        const p = roadAt(t);
+        b.model('truck', 1500, {x: p.x, y: p.y, z: p.z, height: .62, rotate: -p.angle + (i % 2 ? Math.PI : 0)});
+      });
+      b.model('excavator', 4000, {x: -2.2, y: ground - pit.depth * .55, z: pit.z + pit.rz * .42, height: .95, rotate: .9});
+      b.model('headframe', 5000, {x: 6.3, y: ground, z: -9.6, height: 2.5, rotate: -.5});
+      return b;
+    }
+
+    function regrowth() {
+      const b = builder();
+      for (let k = 0; k < 24000; k++) pitPoint(b, k, random(), true);
+      const saplings = ['spruce', 'ash', 'larch'];
+      for (let i = 0; i < 16; i++) {
+        const t = .08 + i / 16 * .8;
+        const angle = i * 2.39996;
+        const bench = 1 - t * .82;
+        const x = pit.x + Math.cos(angle) * bench * rim(angle) * pit.rx;
+        const z = pit.z + Math.sin(angle) * bench * rim(angle) * pit.rz;
+        if (z > .8) continue;
+        b.model(saplings[i % 3], 1050, {x, z, y: ground - t * pit.depth * .9, height: .55 + (i % 4) * .22, rotate: i});
+      }
+      return b;
+    }
+
+    const worlds = [woodland(), classical(), city(), mine(), regrowth()];
+    return worlds.map(b => {
+      const n = b.tone.length;
+      const order = [];
+      for (let i = 0; i < count; i++) order.push(i < n ? i : Math.floor(random() * n));
+      // Space-filling order keeps neighbouring regions paired between scenes.
+      const keyed = order.map(i => [regionalKey(b.xyz[i * 3], b.xyz[i * 3 + 1], b.xyz[i * 3 + 2]), i]);
+      keyed.sort((a, c) => a[0] - c[0]);
+      const position = new Float32Array(count * 3);
+      const tone = new Float32Array(count);
+      keyed.forEach(([, i], k) => {
+        position[k * 3] = b.xyz[i * 3];
+        position[k * 3 + 1] = b.xyz[i * 3 + 1];
+        position[k * 3 + 2] = b.xyz[i * 3 + 2];
+        tone[k] = b.tone[i];
+      });
+      return {position, tone};
     });
   }
 
-  function regionalKey([x, y, z]) {
-    const axis = (value,min,max) => Math.max(0,Math.min(63,Math.floor((value-min)/(max-min)*64)));
-    const quantized = [axis(x,-8.8,8.8),axis(y,-3.3,3.9),axis(z,-12,1.5)];
+  const mix = (a, b, t) => a + (b - a) * t;
+
+  function regionalKey(x, y, z) {
+    const axis = (value, min, max) => Math.max(0, Math.min(63, Math.floor((value - min) / (max - min) * 64)));
+    const quantized = [axis(x, -9.5, 9.5), axis(y, -3.9, 4.6), axis(z, -13, 1.5)];
     let key = 0;
-    for (let bit=0; bit<6; bit++) {
-      key |= ((quantized[0]>>bit)&1)<<(bit*3+2);
-      key |= ((quantized[1]>>bit)&1)<<(bit*3+1);
-      key |= ((quantized[2]>>bit)&1)<<(bit*3);
+    for (let bit = 0; bit < 6; bit++) {
+      key |= ((quantized[0] >> bit) & 1) << (bit * 3 + 2);
+      key |= ((quantized[1] >> bit) & 1) << (bit * 3 + 1);
+      key |= ((quantized[2] >> bit) & 1) << (bit * 3);
     }
     return key;
   }

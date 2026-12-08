@@ -20,6 +20,6 @@ const page = source
   .replace('<body data-view="flower">', '<body data-view="flower" data-standalone>')
   .replace('</body>', `\n${scripts.join('\n')}\n</body>`);
 
-for (const name of ['preview.html', 'preview_fixed.html', 'preview_loop.html']) {
+for (const name of ['preview.html']) {
   fs.writeFileSync(path.join(publicDir, name), page);
 }
