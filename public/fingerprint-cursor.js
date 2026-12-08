@@ -10,7 +10,7 @@
   const raw = window.FingerprintPoints;
   if (!fine.matches || reduced.matches || !raw) return;
 
-  const HALF = 46;            // half-height of the print on screen, px
+  const HALF = 32;            // half-height of the print on screen, px
   const TILT = -28 * Math.PI / 180;  // right hand: the tip leans to the upper left
   const SQUASH = .86;         // the pad is pressed at an angle, so it reads a little narrower
   // Pre-transform once (tilt and squash), then centre on the pad below.
@@ -115,14 +115,14 @@
     ctx.fillStyle = ink;
     for (let s = stamps.length - 1; s >= 0; s--) {
       const st = stamps[s];
-      st.life -= .006;
+      st.life -= .02;
       if (st.life <= 0) { stamps.splice(s, 1); continue; }
       drawPrint(st.x, st.y, st.life * .35, 1);
     }
     if (visible) drawPrint(x, y, .42 + press * .3, 1 + press * .06);
     for (let i = dust.length - 1; i >= 0; i--) {
       const p = dust[i];
-      p.x += p.vx; p.y += p.vy; p.vx *= .95; p.vy = p.vy * .95 - .008; p.life -= .02;
+      p.x += p.vx; p.y += p.vy; p.vx *= .95; p.vy = p.vy * .95 - .008; p.life -= .04;
       if (p.life <= 0) { dust.splice(i, 1); continue; }
       ctx.globalAlpha = p.life * .45;
       ctx.fillRect(p.x - .6, p.y - .6, 1.2, 1.2);

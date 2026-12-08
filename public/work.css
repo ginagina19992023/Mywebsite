@@ -40,7 +40,7 @@ body.wk a{color:inherit}
 .wk-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);gap:10px;align-items:start}
 .wk-pair figure{margin:0;position:relative}
 .wk-cover img,.wk-aside-fig img{display:block;width:100%;height:auto;background:#fff}
-.wk-cover img{max-height:78vh;object-fit:cover}
+.wk-cover img{width:auto;max-width:100%;max-height:78vh;object-fit:contain}
 .wk-aside-fig img{aspect-ratio:1;object-fit:cover}
 .wk-aside-fig button{display:block;width:100%;cursor:zoom-in}
 .wk-aside-fig .count{font:300 clamp(26px,2.6vw,40px)/1 var(--sans);color:var(--muted);margin-top:12px;letter-spacing:-.03em}
