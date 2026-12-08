@@ -214,7 +214,7 @@ const PointCloudWorlds = (() => {
       return b;
     }
 
-    const worlds = [woodland(), classical(), city(), mine(), galaxy()];
+    const worlds = [woodland(), classical(), city(), galaxy(), mine()];
     return worlds.map(b => {
       const n = b.tone.length;
       const order = [];
