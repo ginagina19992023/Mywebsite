@@ -7,56 +7,56 @@ const WorkImages = {
    {
     "src": "works/the-grounds-creeper/01.jpg",
     "caption": "Chuquicamata, Antofagasta, Chile. Individual project, July 2022.",
-    "w": 1500,
-    "h": 1061
+    "w": 1217,
+    "h": 640
    },
    {
     "src": "works/the-grounds-creeper/02.jpg",
     "caption": "Context: copper production, mining and rainfall distribution, population and GDP contribution.",
-    "w": 1500,
-    "h": 1061
+    "w": 1421,
+    "h": 1001
    },
    {
     "src": "works/the-grounds-creeper/03.jpg",
     "caption": "The renovation of the mining cycle: a co-working system of nature, industry and communication.",
-    "w": 1500,
-    "h": 1061
+    "w": 1327,
+    "h": 991
    },
    {
     "src": "works/the-grounds-creeper/04.jpg",
     "caption": "Vernacular technique and industrial streamline: exploded materials and detailed section.",
-    "w": 1500,
-    "h": 1061
+    "w": 1393,
+    "h": 967
    },
    {
     "src": "works/the-grounds-creeper/05.jpg",
     "caption": "Typical room type-plan, linear common area and vertical extension of a single unit.",
-    "w": 1500,
-    "h": 1061
+    "w": 1237,
+    "h": 950
    },
    {
     "src": "works/the-grounds-creeper/06.jpg",
     "caption": "Community layout.",
-    "w": 1500,
+    "w": 1494,
     "h": 1061
    },
    {
     "src": "works/the-grounds-creeper/07.jpg",
     "caption": "Community living environment.",
     "w": 1500,
-    "h": 1061
+    "h": 1056
    },
    {
     "src": "works/the-grounds-creeper/08.jpg",
     "caption": "Community infrastructural system, section across the contour of the mine.",
-    "w": 1500,
-    "h": 1061
+    "w": 1495,
+    "h": 1039
    },
    {
     "src": "works/the-grounds-creeper/09.jpg",
     "caption": "Landscape, public complex, balcony and interior renders.",
-    "w": 1500,
-    "h": 1061
+    "w": 1316,
+    "h": 833
    }
   ]
  },
@@ -66,26 +66,26 @@ const WorkImages = {
    {
     "src": "works/the-urban-oasis/01.jpg",
     "caption": "Concept: a public swimming facility on a quarry site at Pyrmont, Sydney.",
-    "w": 1500,
-    "h": 1061
+    "w": 1233,
+    "h": 476
    },
    {
     "src": "works/the-urban-oasis/02.jpg",
     "caption": "Urban mapping and site analysis; long section and context.",
-    "w": 1500,
-    "h": 1061
+    "w": 1334,
+    "h": 969
    },
    {
     "src": "works/the-urban-oasis/03.jpg",
     "caption": "Renderings, pool typology sketches, structural diagram and detail section.",
-    "w": 1500,
-    "h": 1061
+    "w": 1442,
+    "h": 1029
    },
    {
     "src": "works/the-urban-oasis/04.jpg",
     "caption": "Final models of the folded-plate timber roof.",
-    "w": 1500,
-    "h": 1061
+    "w": 1404,
+    "h": 696
    }
   ]
  },
@@ -95,32 +95,32 @@ const WorkImages = {
    {
     "src": "works/the-townhub/01.jpg",
     "caption": "Sydney Town Hall reimagined as a post-colonial democracy centre. October 2022.",
-    "w": 1500,
-    "h": 1061
+    "w": 1287,
+    "h": 459
    },
    {
     "src": "works/the-townhub/02.jpg",
     "caption": "The colonial facade read as division, then as container.",
-    "w": 1500,
-    "h": 1061
+    "w": 1422,
+    "h": 969
    },
    {
     "src": "works/the-townhub/03.jpg",
     "caption": "Formal analytical investigation: facade as interface, container and fusion.",
-    "w": 1500,
-    "h": 1061
+    "w": 1351,
+    "h": 969
    },
    {
     "src": "works/the-townhub/04.jpg",
     "caption": "Massing models and level 3 plan.",
-    "w": 1500,
-    "h": 1061
+    "w": 1445,
+    "h": 1051
    },
    {
     "src": "works/the-townhub/05.jpg",
     "caption": "Exterior and interior renders.",
-    "w": 1500,
-    "h": 1061
+    "w": 1366,
+    "h": 678
    }
   ]
  },
@@ -130,20 +130,20 @@ const WorkImages = {
    {
     "src": "works/spears-to-hooks/01.jpg",
     "caption": "Goat Island and Barangaroo, Sydney. Individual project, July 2022.",
-    "w": 1500,
-    "h": 1061
+    "w": 1244,
+    "h": 1056
    },
    {
     "src": "works/spears-to-hooks/02.jpg",
     "caption": "Sydney Harbour plan, timeline of Barangaroo and site analysis.",
-    "w": 1500,
-    "h": 1061
+    "w": 1393,
+    "h": 838
    },
    {
     "src": "works/spears-to-hooks/03.jpg",
     "caption": "Fishing hooks and spear; the intertidal seascape.",
-    "w": 1500,
-    "h": 1061
+    "w": 1344,
+    "h": 943
    },
    {
     "src": "works/spears-to-hooks/04.jpg",
@@ -155,7 +155,7 @@ const WorkImages = {
     "src": "works/spears-to-hooks/05.jpg",
     "caption": "Physical models and moment renderings.",
     "w": 1500,
-    "h": 1061
+    "h": 1009
    }
   ]
  },
@@ -165,26 +165,26 @@ const WorkImages = {
    {
     "src": "works/the-mutation-field/01.jpg",
     "caption": "The Last Nuclear Bomb Memorial. Semipalatinsk Test Site, Kazakhstan, May 2022.",
-    "w": 1500,
-    "h": 1061
+    "w": 1268,
+    "h": 479
    },
    {
     "src": "works/the-mutation-field/02.jpg",
     "caption": "Nuclear explosions since 1949, radiation mapping and the Polygon.",
-    "w": 1500,
-    "h": 1061
+    "w": 1460,
+    "h": 1011
    },
    {
     "src": "works/the-mutation-field/03.jpg",
     "caption": "Site plan and study of memory.",
-    "w": 1500,
-    "h": 1061
+    "w": 1381,
+    "h": 942
    },
    {
     "src": "works/the-mutation-field/04.jpg",
     "caption": "Birdview isometric render and three interior renders.",
-    "w": 1500,
-    "h": 1061
+    "w": 1238,
+    "h": 1008
    }
   ]
  },
@@ -194,26 +194,26 @@ const WorkImages = {
    {
     "src": "works/green-belt/01.jpg",
     "caption": "Concept: the tower grows from a green base of shifting terraces activated by public programmes.",
-    "w": 1500,
-    "h": 1062
+    "w": 1409,
+    "h": 964
    },
    {
     "src": "works/green-belt/02.jpg",
     "caption": "Facade, density and environmental diagrams.",
-    "w": 1500,
-    "h": 1062
+    "w": 1372,
+    "h": 974
    },
    {
     "src": "works/green-belt/03.jpg",
     "caption": "Sustainability studies and tower section.",
-    "w": 1500,
-    "h": 1062
+    "w": 1421,
+    "h": 967
    },
    {
     "src": "works/green-belt/04.jpg",
     "caption": "Environmental strategies and detail.",
-    "w": 1500,
-    "h": 1061
+    "w": 1388,
+    "h": 956
    }
   ]
  },
@@ -223,7 +223,7 @@ const WorkImages = {
    {
     "src": "works/echo-within/01.jpg",
     "caption": "Level preview and spatial game system. Aalto Media School, Design Virtual Worlds.",
-    "w": 1224,
+    "w": 1211,
     "h": 445
    }
   ]
@@ -234,20 +234,20 @@ const WorkImages = {
    {
     "src": "works/seiglu/01.jpg",
     "caption": "Seiglu: Synergies of Turf House Resilience. Concept and interaction stages.",
-    "w": 1500,
-    "h": 1061
+    "w": 1411,
+    "h": 949
    },
    {
     "src": "works/seiglu/02.jpg",
     "caption": "Eight scenes of the VR experience with player actions.",
-    "w": 1500,
-    "h": 1061
+    "w": 1390,
+    "h": 906
    },
    {
     "src": "works/seiglu/03.jpg",
     "caption": "Point-cloud reconstruction of the turf house and church.",
-    "w": 1500,
-    "h": 1061
+    "w": 1346,
+    "h": 1057
    }
   ]
  },
@@ -257,44 +257,44 @@ const WorkImages = {
    {
     "src": "works/soundscape-incubator/01.jpg",
     "caption": "Statement: anthrophony, geophony and biophony; hi-fi and lo-fi soundscapes.",
-    "w": 1500,
-    "h": 1061
+    "w": 1455,
+    "h": 1011
    },
    {
     "src": "works/soundscape-incubator/02.jpg",
     "caption": "Research on creativity and emotion; Self-Assessment Manikin and questionnaire design.",
-    "w": 1500,
-    "h": 1061
+    "w": 1445,
+    "h": 1001
    },
    {
     "src": "works/soundscape-incubator/03.jpg",
     "caption": "Questionnaire design regarding creativity.",
-    "w": 1500,
-    "h": 1061
+    "w": 1394,
+    "h": 993
    },
    {
     "src": "works/soundscape-incubator/04.jpg",
     "caption": "Questionnaire results.",
-    "w": 1500,
-    "h": 1061
+    "w": 1415,
+    "h": 878
    },
    {
     "src": "works/soundscape-incubator/05.jpg",
     "caption": "Eye-tracking heatmaps of nine testees.",
-    "w": 1500,
-    "h": 1061
+    "w": 1411,
+    "h": 996
    },
    {
     "src": "works/soundscape-incubator/06.jpg",
     "caption": "User experience: nine testees in VR.",
-    "w": 1500,
-    "h": 1061
+    "w": 1439,
+    "h": 1010
    },
    {
     "src": "works/soundscape-incubator/07.jpg",
     "caption": "Conclusion.",
-    "w": 1500,
-    "h": 1061
+    "w": 1434,
+    "h": 960
    }
   ]
  },
@@ -305,13 +305,13 @@ const WorkImages = {
     "src": "works/meta-ai-driven-builds/01.jpg",
     "caption": "AI-driven builds from meta to macro to micro, 14th DigitalFUTURES summer workshop.",
     "w": 1500,
-    "h": 1061
+    "h": 1054
    },
    {
     "src": "works/meta-ai-driven-builds/02.jpg",
     "caption": "Generating diagrams, structural typologies and membrane-spray fabrication study.",
-    "w": 1500,
-    "h": 1061
+    "w": 1300,
+    "h": 999
    }
   ]
  },
@@ -322,13 +322,13 @@ const WorkImages = {
     "src": "works/vreeg-memory-palace/01.jpg",
     "caption": "VREEG Memory Palace: Grasshopper room variations tested in VR with EEG.",
     "w": 1375,
-    "h": 1655
+    "h": 1517
    },
    {
     "src": "works/vreeg-memory-palace/02.jpg",
     "caption": "Experiment design and analysis pipeline.",
-    "w": 1600,
-    "h": 2263
+    "w": 810,
+    "h": 1969
    }
   ]
  },
@@ -339,7 +339,7 @@ const WorkImages = {
     "src": "works/gesture-detecting-gloves/01.jpg",
     "caption": "Resistive textile sensors, Arduino acquisition and real-time gesture display.",
     "w": 1535,
-    "h": 1706
+    "h": 1592
    }
   ]
  },
@@ -349,8 +349,8 @@ const WorkImages = {
    {
     "src": "works/compadre-and-logi-mat/01.jpg",
     "caption": "Hackathon: Compadre (agentic AI companion for streamers) and Logi-Mat (adaptive workspace).",
-    "w": 1600,
-    "h": 2263
+    "w": 1424,
+    "h": 2045
    }
   ]
  },
@@ -360,8 +360,8 @@ const WorkImages = {
    {
     "src": "works/li-river-echoes/01.jpg",
     "caption": "Zhuang visual patterns translated into rhythm notes, gesture cues and mixed-reality elements.",
-    "w": 1600,
-    "h": 1711
+    "w": 1544,
+    "h": 1618
    }
   ]
  },
