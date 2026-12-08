@@ -365,29 +365,6 @@ const WorkImages = {
    }
   ]
  },
- "designing-with-scarcity": {
-  "cover": "works/designing-with-scarcity/cover.jpg",
-  "images": [
-   {
-    "src": "works/designing-with-scarcity/01.jpg",
-    "caption": "Override sequence: who decides at each level of AR guidance.",
-    "w": 1600,
-    "h": 1224
-   },
-   {
-    "src": "works/designing-with-scarcity/02.jpg",
-    "caption": "System architecture of the prototype.",
-    "w": 1600,
-    "h": 473
-   },
-   {
-    "src": "works/designing-with-scarcity/03.jpg",
-    "caption": "User flow, first half.",
-    "w": 1600,
-    "h": 1365
-   }
-  ]
- },
  "dual-arm-robotic-bartender": {
   "cover": "works/dual-arm-robotic-bartender/cover.jpg",
   "images": [
