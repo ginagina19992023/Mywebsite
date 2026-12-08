@@ -19,6 +19,7 @@ const worlds = PointCloudWorlds.make(42000);
 const daylightWorlds = [[58, 88, 70], [98, 90, 82], [52, 72, 98], [64, 70, 108], [118, 90, 62]];
 const nightWorlds = [[130, 172, 150], [176, 166, 152], [140, 170, 210], [160, 170, 228], [190, 160, 126]];
 const worldBuckets = Array.from({length: 16}, () => []);
+const flares = [];
 const eraStarts = [0, 1.46, 3.98, 5.62, 6.91, cloud.cycle];
 const sceneNames = ['Woodland', 'Colonnade', 'City / Cyborg', 'Galaxy', 'Open-pit terraces'];
 const phaseStarts = [0, .1, .43, 1.12, 1.97, 3.40, 4.43, 5.17, 5.90, 6.65, 7.65];
@@ -56,20 +57,30 @@ function paintWorld(ctx, from, to, progress, ink, cos, sin, weight) {
   const radiusSquared = radius * radius;
   const pointerStrength = reduced.matches ? 0 : cursor.impulse;
   for (const bucket of worldBuckets) bucket.length = 0;
+  flares.length = 0;
+  const now = performance.now() / 1000;
   const A = from.position, B = to?.position;
   const centre = w * .5, unit = Math.min(w, h);
   for (let k = 0; k < from.tone.length; k += step) {
     const o = k * 3;
-    let x = A[o], y = A[o + 1], z = A[o + 2], tone = from.tone[k];
+    let x = A[o], y = A[o + 1], z = A[o + 2], tone = from.tone[k], spark = from.spark[k];
     if (B && progress > 0) {
       const grain = ((k * 2654435761) >>> 0) / 4294967296;
       const local = cloud.smooth(grain * .38, grain * .38 + .62, progress);
+      spark = cloud.mix(spark, to.spark[k], local);
       const loose = Math.sin(local * Math.PI);
       const n1 = ((k * 40503) % 997) / 997 - .5, n2 = ((k * 9301) % 991) / 991 - .5, n3 = ((k * 7907) % 983) / 983 - .5;
       x = cloud.mix(x, B[o], local) + loose * (n1 * 1.5 + Math.sin(local * 5 + k) * .2);
       y = cloud.mix(y, B[o + 1], local) + loose * (.55 + n2 * 1.1);
       z = cloud.mix(z, B[o + 2], local) + loose * n3 * 1.5;
       tone = cloud.mix(tone, to.tone[k], local) * (1 - loose * .45);
+    }
+    // Twinkling stars: each flickers on its own rhythm, flaring briefly then fading.
+    let flare = false;
+    if (spark > 0) {
+      const flick = reduced.matches ? .3 : (.5 + .5 * Math.sin(now * (.9 + (k % 7) * .38) + k * 2.17)) ** 7;
+      tone *= 1 - spark * (.7 - 1.5 * flick);
+      flare = spark > .5 && flick > .82;
     }
     const worldX = x * cos + z * sin;
     const back = (-x * sin + z * cos) + 2;
@@ -96,6 +107,7 @@ function paintWorld(ctx, from, to, progress, ink, cos, sin, weight) {
     const alpha = (.13 + .55 * cloud.smooth(.08, .40, clearance) + lift) * tone * weight;
     const bucket = Math.min(15, Math.floor(alpha * 20));
     if (bucket > 0) worldBuckets[bucket].push(px, py);
+    if (flare && alpha > .12) flares.push(px, py, Math.min(1, alpha * 1.4));
   }
   ctx.fillStyle = `rgb(${ink.join(',')})`;
   const size = w < 560 ? 1.25 : 1.1;
@@ -104,6 +116,16 @@ function paintWorld(ctx, from, to, progress, ink, cos, sin, weight) {
     if (!list.length) continue;
     ctx.globalAlpha = v / 20;
     for (let j = 0; j < list.length; j += 2) ctx.fillRect(list[j], list[j + 1], size, size);
+  }
+  // Flaring stars get a small four-point glint.
+  for (let j = 0; j < flares.length; j += 3) {
+    const fx = flares[j], fy = flares[j + 1];
+    ctx.globalAlpha = flares[j + 2];
+    ctx.fillRect(fx - 2.5, fy + .1, 6, .9);
+    ctx.fillRect(fx + .1, fy - 2.5, .9, 6);
+    ctx.globalAlpha = flares[j + 2] * .5;
+    ctx.fillRect(fx - 3.5, fy + .3, 8, .5);
+    ctx.fillRect(fx + .3, fy - 3.5, .5, 8);
   }
   ctx.globalAlpha = 1;
 }

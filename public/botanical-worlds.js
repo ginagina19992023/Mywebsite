@@ -36,8 +36,9 @@ const PointCloudWorlds = (() => {
     };
 
     function builder() {
-      const xyz = [], tone = [];
-      const push = (x, y, z, t) => { xyz.push(x, y, z); tone.push(t); };
+      const xyz = [], tone = [], spark = [];
+      // spark marks stars that twinkle (galaxy only).
+      const push = (x, y, z, t, s = 0) => { xyz.push(x, y, z); tone.push(t); spark.push(s); };
       // Places a sampled model: its base sits at y, sized to the requested height.
       function model(name, n, {x, y = ground, z, height, rotate = 0, squash = 1, stretch = 1}) {
         const m = PointModels.get(name);
@@ -51,7 +52,7 @@ const PointCloudWorlds = (() => {
             .42 + .38 * m.shade[i] + (m.crease[i] ? .30 : 0));
         }
       }
-      return {xyz, tone, push, model};
+      return {xyz, tone, spark, push, model};
     }
 
     // Scan-line terrain: regular rows read as a measured surface instead of noise.
@@ -173,44 +174,47 @@ const PointCloudWorlds = (() => {
       const b = builder();
       const step = 1 / (pit.benches + 1.4), reach = pit.benches * step;
       const well = r => ground - pit.depth * cloudSmooth(Math.max(0, Math.min(1, (1 - r) / reach)));
-      const place = (r, a, lift, t) => {
+      const place = (r, a, lift, t, s = 0) => {
         const R = r * rim(a);
-        b.push(pit.x + Math.cos(a) * R * pit.rx, well(r) + lift, pit.z + Math.sin(a) * R * pit.rz, t);
+        b.push(pit.x + Math.cos(a) * R * pit.rx, well(r) + lift, pit.z + Math.sin(a) * R * pit.rz, t, s);
       };
       const gauss = () => (random() + random() + random() - 1.5) * .82;
       const pitch = .42;
-      for (let k = 0; k < 18000; k++) {
+      for (let k = 0; k < 24500; k++) {
         const arm = k % 4, major = arm < 2;
         const r = .06 + .94 * random() ** (major ? .8 : .95);
         const theta = 3.9 + arm * Math.PI / 2 + (major ? 0 : .4) - Math.log(r / .05) / Math.tan(pitch);
         const spread = (.018 + .05 * r) * (major ? 1 : 1.5);
         const a = theta + gauss() * spread / r, rr = Math.max(.02, r + gauss() * spread);
-        place(rr, a, gauss() * .03, (major ? .64 : .46) + .3 * (1 - r));
+        const spark = random() < .03 ? 1 : 0;
+        place(rr, a, gauss() * .03, (major ? .78 : .58) + .3 * (1 - r) + spark * .3, spark);
       }
       // Core at the floor of the well.
-      for (let k = 0; k < 5000; k++) {
+      for (let k = 0; k < 6000; k++) {
         const r = .16 * random() ** 1.4, a = random() * tau;
         place(r, a, Math.abs(gauss()) * .32 * (1 - r / .16), 1);
       }
       // Diffuse disk stars.
-      for (let k = 0; k < 4000; k++) place(Math.sqrt(random()), random() * tau, gauss() * .04, .26);
+      for (let k = 0; k < 2500; k++) place(Math.sqrt(random()), random() * tau, gauss() * .04, .32);
       // Orbit rings on the old bench crests, dashed like survey lines.
-      for (let k = 0; k < 4500; k++) {
+      for (let k = 0; k < 3800; k++) {
         const bench = Math.floor(random() * pit.benches), a = random() * tau;
         if (Math.floor(a / tau * 160) % 3 === 0) { k--; continue; }
         if (bench % 2) { k--; continue; }
         place(1 - bench * step, a, 0, .34);
       }
       // Outer halo where the pit rim met the ground.
-      for (let k = 0; k < 4000; k++) {
+      for (let k = 0; k < 2200; k++) {
         const a = random() * tau, r = rim(a) * (1.03 + random() * .55);
         const x = pit.x + Math.cos(a) * r * pit.rx, z = pit.z + Math.sin(a) * r * pit.rz;
         if (z > 1.3 || Math.abs(x) > 9.4) { k--; continue; }
         b.push(x, ground + gauss() * .05, z, .14 + .3 * random() ** 4);
       }
       // Star field above.
-      for (let k = 0; k < 3500; k++)
-        b.push((random() * 2 - 1) * 10, -.6 + random() * 5.6, -9 - random() * 4, .18 + .5 * random() ** 6);
+      for (let k = 0; k < 2800; k++) {
+        const spark = random() < .12 ? 1 : 0;
+        b.push((random() * 2 - 1) * 10, -.6 + random() * 5.6, -9 - random() * 4, .2 + .5 * random() ** 6 + spark * .35, spark);
+      }
       return b;
     }
 
@@ -224,13 +228,15 @@ const PointCloudWorlds = (() => {
       keyed.sort((a, c) => a[0] - c[0]);
       const position = new Float32Array(count * 3);
       const tone = new Float32Array(count);
+      const spark = new Float32Array(count);
       keyed.forEach(([, i], k) => {
         position[k * 3] = b.xyz[i * 3];
         position[k * 3 + 1] = b.xyz[i * 3 + 1];
         position[k * 3 + 2] = b.xyz[i * 3 + 2];
         tone[k] = b.tone[i];
+        spark[k] = b.spark[i];
       });
-      return {position, tone};
+      return {position, tone, spark};
     });
   }
 
