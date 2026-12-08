@@ -233,6 +233,14 @@ body[data-view=pages] .specimen-card:nth-child(2n){--depth:1.35}
 body[data-view=pages] .specimen-card:nth-child(3n){--depth:.8}
 body[data-view=pages] .specimen-card canvas,body[data-view=pages] .specimen-card .specimen-cover{translate:calc(var(--px,0) * 5px) calc(var(--py,0) * 4px)}
 @media(prefers-reduced-motion:reduce){body[data-view=pages] *{translate:none!important}}
+
+/* One lily fixed behind the Pages wall; the per-module plates give way to it. */
+#pages-flower{display:none}
+body[data-view=pages] #pages-flower{display:block;position:fixed;left:17vw;top:16vh;width:42vw;height:62vh;z-index:0;pointer-events:none;
+  translate:calc(var(--px,0) * -14px) calc(var(--py,0) * -10px)}
+body[data-view=pages] #modules,body[data-view=pages] footer,body[data-view=pages] .collection-heading{position:relative;z-index:1}
+body[data-view=pages] .module-study{display:none}
+@media(max-width:560px){body[data-view=pages] #pages-flower{left:14vw;top:18vh;width:76vw;height:50vh}}
 </style></head><body data-view="flower" data-standalone>
 <canvas id="world" aria-label="A rotating three-dimensional point-cloud flower moving through its life cycle" role="img"></canvas>
 <div id="scene-instrument" class="scene-instrument"><span id="scene-name">Colonnade</span><span id="phase-name">Bloom</span></div>
@@ -11093,6 +11101,7 @@ function word(text){const c=$('#dot-word'),cx=c.getContext('2d');cx.clearRect(0,
 function setView(view, part) {
   state.view = view;
   document.body.dataset.view = view;
+  if (view === 'pages') requestPagesFlower();
   const home = view === 'flower';
   $('#collection').hidden = home;
   $('#specimen-return').hidden = home;
@@ -11262,6 +11271,44 @@ document.addEventListener('portfolio-theme-change', () => {
 const servedSite = location.protocol !== 'file:' && !document.body.hasAttribute('data-standalone');
 if(servedSite)fetch('/api/site-data').then(r=>{if(!r.ok)throw Error('No project API');return r.json();}).then(data=>{if(!Array.isArray(data.projects)||!data.projects.length)return;data.projects.forEach(p=>{const text=String(p.category||'').toLowerCase(),d=disciplines.find(d=>text.includes(d.id))||disciplines[2];if(!d.works.some(w=>w.title===p.title))d.works.push({title:p.title,subtitle:p.category||'Published project'});const work=d.works.find(w=>w.title===p.title);work.url='/project/'+encodeURIComponent(p.slug);});build();}).catch(()=>{});
 let revision='';if(servedSite)setInterval(async()=>{try{const r=await fetch('revision.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const s=(await r.text()).trim();if(revision&&s!==revision)location.reload();revision=s;}catch{}},1800);
+// Pages: one lily fixed behind the wall. Scrolling down runs it through its life cycle, scrolling up runs it back.
+const pagesFlower = document.createElement('canvas');
+pagesFlower.id = 'pages-flower';
+pagesFlower.setAttribute('aria-hidden', 'true');
+$('#collection').prepend(pagesFlower);
+const pagesCycle = {phase: 0, frame: 0};
+function pagesTarget() {
+  const room = document.documentElement.scrollHeight - innerHeight;
+  return room > 0 ? Math.min(1, Math.max(0, scrollY / room)) * cloud.cycle * .999 : cloud.bloomPhase;
+}
+function paintPagesFlower() {
+  pagesCycle.frame = 0;
+  if (state.view !== 'pages') return;
+  const goal = pagesTarget();
+  pagesCycle.phase = reduced.matches ? goal : pagesCycle.phase + (goal - pagesCycle.phase) * .14;
+  if (Math.abs(goal - pagesCycle.phase) < .002) pagesCycle.phase = goal;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const width = pagesFlower.clientWidth, height = pagesFlower.clientHeight;
+  if (!width || !height) return;
+  if (pagesFlower.width !== Math.round(width * dpr) || pagesFlower.height !== Math.round(height * dpr)) {
+    pagesFlower.width = Math.round(width * dpr);
+    pagesFlower.height = Math.round(height * dpr);
+  }
+  const ctx = pagesFlower.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  const turn = pagesCycle.phase / cloud.cycle;
+  cloud.paint(ctx, {yaw: 3.15 + turn * Math.PI, phase: pagesCycle.phase, flat: 0, x: width * .5, y: height * .42,
+    scale: Math.min(width * .44, height * .3), step: width < 500 ? 4 : 2, dark: PortfolioTheme.dark});
+  if (pagesCycle.phase !== goal) pagesCycle.frame = requestAnimationFrame(paintPagesFlower);
+}
+function requestPagesFlower() {
+  if (!pagesCycle.frame) pagesCycle.frame = requestAnimationFrame(paintPagesFlower);
+}
+addEventListener('scroll', requestPagesFlower, {passive: true});
+addEventListener('resize', requestPagesFlower);
+document.addEventListener('portfolio-theme-change', () => { pagesFlower.width = 0; requestPagesFlower(); });
+
 // Pages depth: the pointer's offset from the centre eases into --px/--py; CSS moves each layer by its own amount.
 const parallax = {x: 0, y: 0, goalX: 0, goalY: 0, frame: 0};
 function easeParallax() {
