@@ -153,3 +153,25 @@ body.nav-open #nav-seed span{color:var(--selected)}
 body[data-view=gallery] .metal-card .cell-code{position:absolute;left:6px;top:5px;z-index:2;font:8px 'Courier New',monospace;letter-spacing:.08em;color:var(--muted);mix-blend-mode:multiply}
 :root[data-theme=dark] body[data-view=gallery] .metal-card .cell-code{mix-blend-mode:normal}
 body[data-view=gallery] .metal-card.dimmed{opacity:.14;pointer-events:none;filter:grayscale(1)}
+
+/* Gallery filtered to one discipline: each work shows its own cover page; hover returns the collage cell. */
+body[data-view=gallery] #tile-grid.focused{grid-template-columns:repeat(2,minmax(0,380px));gap:28px;border:0}
+body[data-view=gallery] #tile-grid.focused .metal-card{border:1px solid var(--line)}
+.project-cover{display:none}
+body[data-view=gallery] .metal-card.cover-mode .project-cover{
+  display:flex;position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;
+  background:var(--panel);opacity:calc(1 - var(--cloud-amount,0))
+}
+.project-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.project-cover.poster{flex-direction:column;justify-content:flex-end;gap:10px;padding:9% 8%;color:var(--ink);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 25%}
+.project-cover.poster small,.project-cover.poster i{font:9px/1.4 'Courier New',monospace;letter-spacing:.1em;color:var(--muted);font-style:normal;text-transform:uppercase}
+.project-cover.poster small{margin-bottom:auto}
+.project-cover.poster strong{font:400 clamp(24px,3vw,44px)/1.02 Georgia,serif;letter-spacing:-.04em}
+.project-cover.poster em{font:13px/1.4 Arial,sans-serif;font-style:normal;color:var(--muted)}
+body[data-view=gallery] .metal-card.cover-mode .collage-art{opacity:calc(var(--cloud-amount,0) * .6)}
+body[data-view=gallery] .metal-card.cover-mode .hand-cloud{z-index:2}
+body[data-view=gallery] .metal-card.cover-mode .card-label,body[data-view=gallery] .metal-card.cover-mode .cell-code{z-index:3}
+.specimen-card .specimen-cover{width:100%;height:210px;object-fit:cover;display:block}
+#detail-body .detail-facts{font:11px 'Courier New',monospace;letter-spacing:.06em}
+@media(max-width:560px){body[data-view=gallery] #tile-grid.focused{grid-template-columns:1fr}.specimen-card .specimen-cover{height:190px}}

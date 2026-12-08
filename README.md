@@ -33,3 +33,13 @@
 - 背景场景与城市中的女性机器人来自 Mint 的 CC0 模型（Female Humanoid Robot、Parthenon Temple、Roman Aqueduct、Ancient Ruins、Roman Colosseum、Apartment Tower Block、Art Deco Skyscraper、Futuristic Building、Blue Spruce / Ash / Larch Tree、Mountain Valley Landscape、Mining Haul Truck、Bucket Wheel Excavator、Coal Mine Headframe），由 `scripts/sample-models.cjs` 采样为 `public/model-points.js`；地形扫描线与露天矿坑台地为程序生成。
 - 重新采样：把上述 GLB 下载到一个文件夹后运行 `node scripts/sample-models.cjs <文件夹>`，再运行 `npm run preview:build`。
 - 花的部位入口（自下而上）：种子—建筑，茎—沉浸式，叶—交互，花瓣—游戏，花心—机器人。
+
+## 添加作品
+
+作品列表在 `public/works.js`。每条包含 `category`（architecture / immersive / interaction / games / robotics）、`title`、`subtitle`，以及可选的 `year`、`role`、`summary`、`link`、封面 `cover` 和更多图片 `images`。
+
+1. 把图片放进 `public/works/<项目文件夹>/`（JPG/PNG/WebP，长边约 2000 px 即可）。
+2. 填写对应条目，例如 `cover: 'works/urban-oasis/cover.jpg', images: ['works/urban-oasis/plan.jpg']`。
+3. 提交并推送到 `main`，GitHub Pages 一两分钟后自动更新。
+
+Gallery 选中某个类别时，每个作品显示自己的封面页；鼠标移上去才出现原拼贴图中对应的模块和粒子效果。单文件 `preview.html` 不内嵌这些图片。

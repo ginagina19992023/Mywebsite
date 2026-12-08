@@ -3,12 +3,14 @@
 const $=s=>document.querySelector(s),canvas=$('#world'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const state={view:'flower',phase:BotanicalFlower.bloomPhase,flat:0,dock:0,selected:'all'};
 const disciplines=[
-{id:'architecture',name:'Architecture',part:'Seed',note:'Spatial organisation, material relationships and architectural drawing.',works:[['The Urban Oasis','Public aquatic centre / individual studio'],['The Grounds Creeper','Housing and infrastructure / individual project']]},
-{id:'immersive',name:'Immersive',part:'Stem',note:'Virtual environments, perception and spatial narrative.',works:[['Echo Within','VR puzzle experience'],['Seiglu','3D scanning / VR reconstruction']]},
-{id:'interaction',name:'Interaction',part:'Leaf',note:'Interfaces and sensing systems built around human experience.',works:[['SkiSole','Wearable sensing / movement analysis'],['Gesture-detecting Gloves','Textile sensing / interaction prototype']]},
-{id:'games',name:'Games',part:'Petal',note:'Playable systems, narrative sequences and collaborative experiments.',works:[['Rolling Through Mokki','Game jam / collaborative project'],['Veggie Vengeance','Game jam / collaborative project']]},
-{id:'robotics',name:'Robotics',part:'Heart',note:'Physical prototypes, robotic behaviour and hands-on iteration.',works:[['Dual-arm Robotic Bartender','SO-101 / system development and prototyping']]}
+{id:'architecture',name:'Architecture',part:'Seed',note:'Spatial organisation, material relationships and architectural drawing.',works:[]},
+{id:'immersive',name:'Immersive',part:'Stem',note:'Virtual environments, perception and spatial narrative.',works:[]},
+{id:'interaction',name:'Interaction',part:'Leaf',note:'Interfaces and sensing systems built around human experience.',works:[]},
+{id:'games',name:'Games',part:'Petal',note:'Playable systems, narrative sequences and collaborative experiments.',works:[]},
+{id:'robotics',name:'Robotics',part:'Heart',note:'Physical prototypes, robotic behaviour and hands-on iteration.',works:[]}
 ];
+// Works live in works.js so they can be edited without touching this file.
+for (const work of PortfolioWorks) disciplines.find(d => d.id === work.category)?.works.push({...work});
 const cloud = BotanicalFlower;
 const software = canvas.getContext('2d', {alpha: true});
 const hotspots = [...document.querySelectorAll('[data-part]')];
@@ -435,16 +437,42 @@ function thumb(canvas, index) {
   canvas.height = 420;
   cloud.paint(ctx, {yaw: 3.15 + index * .14, phase: cloud.bloomPhase, flat: .92, x: 320, y: 206, scale: 120, step: 5, dark: PortfolioTheme.dark});
 }
-function details(work,discipline){$('#detail-type').textContent=discipline.name+' / '+work[1];$('#detail-title').textContent=work[0];const body=$('#detail-body');body.replaceChildren();const p=document.createElement('p');p.textContent='This project is part of my archive. Original images, a clear description of my contribution, and process documentation are being collected.';body.append(p);if(work.url){const a=document.createElement('a');a.href=work.url;a.textContent='Read the published case study';body.append(a);}const note=document.createElement('p');note.textContent='The botanical image is a navigation study, not an image of this project.';body.append(note);$('#detail').showModal();}
+function details(work, discipline) {
+  $('#detail-type').textContent = discipline.name + ' / ' + work.subtitle;
+  $('#detail-title').textContent = work.title;
+  const body = $('#detail-body');
+  body.replaceChildren();
+  const add = (tag, text, className) => {
+    const element = document.createElement(tag);
+    if (text) element.textContent = text;
+    if (className) element.className = className;
+    body.append(element);
+    return element;
+  };
+  const facts = [work.year, work.role].filter(Boolean).join(' / ');
+  if (facts) add('p', facts, 'detail-facts');
+  const paragraphs = [].concat(work.summary || []).filter(Boolean);
+  if (paragraphs.length) paragraphs.forEach(text => add('p', text));
+  else add('p', 'This project is part of my archive. Original images, a clear description of my contribution, and process documentation are being collected.');
+  const pictures = [work.cover, ...(work.images || [])].filter(Boolean);
+  pictures.forEach(src => { const image = add('img'); image.src = src; image.alt = work.title; image.loading = 'lazy'; });
+  const href = work.link || work.url;
+  if (href) { const link = add('a', 'Open the project page'); link.href = href; if (work.link) { link.target = '_blank'; link.rel = 'noopener'; } }
+  if (!pictures.length) add('p', 'The botanical image is a navigation study, not an image of this project.');
+  $('#detail').showModal();
+}
 $('#close-detail').addEventListener('click',()=>$('#detail').close());$('#detail').addEventListener('close',()=>document.querySelectorAll('.flipped').forEach(b=>b.classList.remove('flipped')));$('#detail').addEventListener('click',e=>{if(e.target===$('#detail')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
 function filter(){
   document.querySelectorAll('#module-nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===state.selected)));
   document.querySelectorAll('.module').forEach(el=>el.hidden=state.selected!=='all'&&el.dataset.category!==state.selected);
-  // The collage stays whole: cells outside the filter dim instead of leaving holes.
+  // All: the hand collage stays whole. A discipline: only its works, shown as their own cover pages;
+  // hovering a cover brings back that cell of the collage and its particles.
+  const focused=state.selected!=='all';
+  $('#tile-grid').classList.toggle('focused',focused);
   document.querySelectorAll('.metal-card').forEach(el=>{
-    const out=state.selected!=='all'&&el.dataset.category!==state.selected;
-    el.classList.toggle('dimmed',out);
-    el.tabIndex=out?-1:0;
+    const out=focused&&el.dataset.category!==state.selected;
+    el.hidden=out;
+    el.classList.toggle('cover-mode',focused&&!out);
   });
 }
 function build(){const nav=$('#module-nav');nav.replaceChildren();for(const [id,name] of [['all','All'],...disciplines.map(d=>[d.id,d.name])]){const b=document.createElement('button');b.dataset.filter=id;b.textContent=name;b.setAttribute('aria-pressed',String(id===state.selected));b.addEventListener('click',()=>{state.selected=id;filter();setNavOpen(false);});nav.append(b);}
@@ -473,6 +501,29 @@ d.works.forEach(work => {
       code.setAttribute('aria-hidden', 'true');
       code.textContent = 'ABC'[index % 3] + (Math.floor(index / 3) + 1) + ' / ' + d.name.slice(0, 4).toUpperCase();
       card.append(code);
+      const cover = document.createElement('span');
+      cover.className = 'project-cover';
+      cover.setAttribute('aria-hidden', 'true');
+      if (work.cover) {
+        const image = document.createElement('img');
+        image.src = work.cover;
+        image.alt = '';
+        image.loading = 'lazy';
+        cover.append(image);
+      } else {
+        cover.classList.add('poster');
+        const parts = [['small', d.part.toUpperCase() + ' / ' + d.name.toUpperCase()], ['strong', work.title],
+          ['em', work.subtitle], ['i', work.year || 'Images in preparation']];
+        for (const [tag, text] of parts) { const e = document.createElement(tag); e.textContent = text; cover.append(e); }
+      }
+      card.append(cover);
+    } else if (work.cover) {
+      const image = document.createElement('img');
+      image.className = 'specimen-cover';
+      image.src = work.cover;
+      image.alt = '';
+      image.loading = 'lazy';
+      card.append(image);
     } else {
       const canvas = document.createElement('canvas');
       canvas.setAttribute('aria-hidden', 'true');
@@ -482,7 +533,7 @@ d.works.forEach(work => {
     const label = document.createElement('div');
     label.className = 'card-label';
     const title = document.createElement(gallery ? 'h3' : 'strong');
-    title.textContent = work[0];
+    title.textContent = work.title;
     const category = document.createElement('span');
     category.textContent = d.name;
     label.append(title, category);
@@ -511,7 +562,7 @@ document.addEventListener('portfolio-theme-change', () => {
   requestDraw();
 });
 const servedSite = location.protocol !== 'file:' && !document.body.hasAttribute('data-standalone');
-if(servedSite)fetch('/api/site-data').then(r=>{if(!r.ok)throw Error('No project API');return r.json();}).then(data=>{if(!Array.isArray(data.projects)||!data.projects.length)return;data.projects.forEach(p=>{const text=String(p.category||'').toLowerCase(),d=disciplines.find(d=>text.includes(d.id))||disciplines[2];if(!d.works.some(w=>w[0]===p.title))d.works.push([p.title,p.category||'Published project']);const work=d.works.find(w=>w[0]===p.title);work.url='/project/'+encodeURIComponent(p.slug);});build();}).catch(()=>{});
+if(servedSite)fetch('/api/site-data').then(r=>{if(!r.ok)throw Error('No project API');return r.json();}).then(data=>{if(!Array.isArray(data.projects)||!data.projects.length)return;data.projects.forEach(p=>{const text=String(p.category||'').toLowerCase(),d=disciplines.find(d=>text.includes(d.id))||disciplines[2];if(!d.works.some(w=>w.title===p.title))d.works.push({title:p.title,subtitle:p.category||'Published project'});const work=d.works.find(w=>w.title===p.title);work.url='/project/'+encodeURIComponent(p.slug);});build();}).catch(()=>{});
 let revision='';if(servedSite)setInterval(async()=>{try{const r=await fetch('revision.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const s=(await r.text()).trim();if(revision&&s!==revision)location.reload();revision=s;}catch{}},1800);
 // Filter bar folds into a turning point-cloud seed when the reader scrolls past it.
 const navSeed = $('#nav-seed');
