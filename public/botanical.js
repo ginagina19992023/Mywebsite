@@ -16,12 +16,12 @@ const software = canvas.getContext('2d', {alpha: true});
 const hotspots = [...document.querySelectorAll('[data-part]')];
 const landmarkIndex = {immersive: 0, interaction: 1, games: 2, robotics: 3, architecture: 4};
 const worlds = PointCloudWorlds.make(42000);
-const daylightWorlds = [[58, 88, 70], [98, 90, 82], [52, 72, 98], [64, 70, 108], [118, 90, 62]];
-const nightWorlds = [[130, 172, 150], [176, 166, 152], [140, 170, 210], [160, 170, 228], [190, 160, 126]];
+const daylightWorlds = [[86, 96, 74], [58, 88, 70], [98, 90, 82], [52, 72, 98], [64, 70, 108], [118, 90, 62]];
+const nightWorlds = [[182, 186, 156], [130, 172, 150], [176, 166, 152], [140, 170, 210], [160, 170, 228], [190, 160, 126]];
 const worldBuckets = Array.from({length: 16}, () => []);
 const flares = [];
-const eraStarts = [0, 1.46, 3.98, 5.62, 6.91, cloud.cycle];
-const sceneNames = ['Woodland', 'Colonnade', 'City / Cyborg', 'Galaxy', 'Open-pit terraces'];
+const eraStarts = [0, .78, 1.46, 3.98, 5.62, 6.91, cloud.cycle];
+const sceneNames = ['Turf houses', 'Woodland', 'Colonnade', 'City / Cyborg', 'Galaxy', 'Open-pit terraces'];
 const phaseStarts = [0, .1, .43, 1.12, 1.97, 3.40, 4.43, 5.17, 5.90, 6.65, 7.65];
 const phaseNames = ['Seed', 'Rooting', 'Emergence', 'Growth', 'Bud', 'Bloom', 'Wilting', 'Shedding', 'Gathering', 'Falling seed', 'Seed'];
 const sceneName = $('#scene-name');
@@ -255,7 +255,7 @@ function updateHud(yaw) {
   });
   hudReadout.textContent = `YAW ${degrees.toFixed(1).padStart(5, '0')}°  T ${(state.phase / cloud.cycle).toFixed(3)}`;
   hudMarker.style.left = `${state.phase / cloud.cycle * 100}%`;
-  hudEra.textContent = `ERA 0${eraState.index + 1}/05`;
+  hudEra.textContent = `ERA 0${eraState.index + 1}/0${worlds.length}`;
 }
 
 // Small technical marks drawn on the canvas: origin, and leaders to the android.

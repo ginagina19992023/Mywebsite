@@ -69,6 +69,66 @@ const PointCloudWorlds = (() => {
     const hills = (x, z) => ground + .16 * Math.sin(x * .52 + z * .37) + .11 * Math.cos(z * .9 - x * .2) +
       .045 * Math.max(0, -z - 3.5) ** 1.35 + .05 * Math.abs(x) ** .9 * (z < -2 ? 1 : .3);
 
+    // Iceland before the trees: treeless tundra with hummocks, turf houses (torfbæir) whose white
+    // timber gables face out, and turf walls. The Seiglu point-cloud scheme, kept small in the distance.
+    const tundra = (x, z) => ground + .1 * Math.sin(x * .4 + z * .3) + .06 * Math.cos(z * .7 - x * .25) +
+      .04 * Math.max(0, -z - 4) ** 1.3 + .018 * Math.sin(x * 9.1) * Math.sin(z * 8.3);
+
+    function turfHouse(b, n, {x, z, w, d, h, rotate = 0}) {
+      const c = Math.cos(rotate), s = Math.sin(rotate), y0 = tundra(x, z) - .02;
+      const half = w / 2 * 1.15, eave = h * .38;
+      // u across, v up, q along the ridge (front gable at q = +d/2, facing the viewer when rotate = 0).
+      const put = (u, v, q, t) => b.push(x + u * c + q * s, y0 + v, z - u * s + q * c, t);
+      const roofAt = u => h - (h - eave) * Math.min(1, Math.abs(u) / half);
+      for (let k = 0; k < n; k++) {
+        const r = random();
+        if (r < .42) {
+          // Turf roof in scan rows along the ridge, grass tufts lifting a few points.
+          const side = random() < .5 ? -1 : 1, t = random();
+          const q = (Math.round((random() - .5) * 16) / 16) * d + (random() - .5) * .01;
+          put(side * t * half, h - (h - eave) * t + random() ** 6 * .05, q, .36 + .28 * random() ** 3);
+        } else if (r < .62) {
+          // Thick turf side walls slumping outward to the ground.
+          const side = random() < .5 ? -1 : 1, t = random();
+          put(side * (half + t * w * .28), eave * (1 - t) ** 1.2, (random() - .5) * d, .3 + .12 * random());
+        } else if (r < .68) {
+          // Back mound.
+          const t = random(), u = (random() * 2 - 1) * half;
+          put(u, roofAt(u) * (1 - t), -d / 2 - t * .3, .3);
+        } else {
+          // Front gable: white vertical planks, a dark door with a lit frame, one small window.
+          const plank = random() < .55;
+          let u = (random() * 2 - 1) * half * .86;
+          if (plank) u = Math.round(u / (w / 14)) * (w / 14);
+          const v = random() * roofAt(u);
+          const door = Math.abs(u) < w * .12 && v < h * .46;
+          const frame = door && (Math.abs(u) > w * .1 || v > h * .43);
+          if (door && !frame) { k--; continue; }
+          const win = Math.abs(u - w * .27) < w * .07 && Math.abs(v - h * .5) < h * .07;
+          put(u, v, d / 2, frame ? 1 : win ? .9 : plank ? .72 : .6);
+        }
+      }
+    }
+
+    function turfstead() {
+      const b = builder();
+      scanTerrain(b, 13000, tundra, {rows: 60});
+      b.model('mountains', 7000, {x: -.6, y: -1.25, z: -12.4, height: 3.2, stretch: 1.15, squash: .85});
+      // The farm row: gables side by side, as at Glaumbær.
+      [[-2.6, 1.05, 1.25], [-1.42, .95, 1.1], [-.34, 1.05, 1.3], [.78, .9, 1.05]].forEach(([x, w, h]) =>
+        turfHouse(b, 2600, {x, z: -5.6, w, d: 1.9, h, rotate: .12}));
+      // Scattered single houses further out, and a small one near.
+      turfHouse(b, 1900, {x: 4.6, z: -8.2, w: 1, d: 1.6, h: 1.05, rotate: -.5});
+      turfHouse(b, 1700, {x: -6.2, z: -9.4, w: .9, d: 1.5, h: .95, rotate: .6});
+      turfHouse(b, 1600, {x: 5.8, z: -3.4, w: .8, d: 1.2, h: .8, rotate: -.9});
+      // A low turf wall curving round the home field.
+      for (let k = 0; k < 2200; k++) {
+        const t = random(), x = -7.5 + t * 13.5, z = -3.1 - 1.4 * Math.sin(t * Math.PI) - .6 * t;
+        b.push(x, tundra(x, z) + random() * .16, z + (random() - .5) * .08, .4);
+      }
+      return b;
+    }
+
     function woodland() {
       const b = builder();
       scanTerrain(b, 12500, hills);
@@ -218,7 +278,7 @@ const PointCloudWorlds = (() => {
       return b;
     }
 
-    const worlds = [woodland(), classical(), city(), galaxy(), mine()];
+    const worlds = [turfstead(), woodland(), classical(), city(), galaxy(), mine()];
     return worlds.map(b => {
       const n = b.tone.length;
       const order = [];

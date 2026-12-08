@@ -271,9 +271,9 @@ body[data-view=pages] header{background:none}
 
 /* ── The note under the flower: faint, small, only on the opening view. */
 #experiment-note{position:fixed;left:50%;bottom:14px;translate:-50% 0;z-index:6;margin:0;width:min(720px,84vw);text-align:center;
-  font:10px/1.5 'Courier New',monospace;letter-spacing:.04em;color:var(--muted);opacity:.55;pointer-events:none}
+  font:8.5px/1.25 'Courier New',monospace;letter-spacing:.02em;color:var(--muted);opacity:.55;pointer-events:none}
 body:not([data-view=flower]) #experiment-note{display:none}
-@media(max-width:760px){#experiment-note{bottom:76px;font-size:9px}}
+@media(max-width:760px){#experiment-note{bottom:76px;font-size:7.5px}}
 
 /* ── Flip: a two-faced card that turns with the gallery. */
 #flip-grid{position:absolute;right:7%;bottom:40px;display:flex;align-items:center;gap:12px;padding:0;background:none;border:0;cursor:pointer;color:var(--ink)}
