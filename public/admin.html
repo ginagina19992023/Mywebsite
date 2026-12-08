@@ -4,12 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Edit Studio</title>
+    <link rel="stylesheet" href="/theme.css" />
     <link rel="stylesheet" href="/styles.css" />
+    <script defer src="/theme.js"></script>
   </head>
   <body class="admin-body">
     <main class="layout admin-layout">
       <section class="card">
-        <a class="pill-link" href="/">Back to Home</a>
+        <div class="project-nav">
+          <a class="pill-link" href="/">Back to Home</a>
+          <button id="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false">◐</button>
+        </div>
         <h1>Edit Studio</h1>
         <p class="hint">Private page. Enter ADMIN_TOKEN to update profile and generate project pages.</p>
         <input id="admin-token" type="password" placeholder="Enter ADMIN_TOKEN" />
