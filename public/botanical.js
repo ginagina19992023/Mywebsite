@@ -530,7 +530,7 @@ function makeSlide(work, d, index, total) {
 // The slide that fills most of the screen is "current"; the others recede, so moving between them reads as one cut.
 const slideWatch = new IntersectionObserver(entries => {
   for (const e of entries) e.target.classList.toggle('is-current', e.isIntersecting);
-}, {threshold: .55});
+}, {rootMargin: '-45% 0px -45% 0px', threshold: 0}); // current = the slide crossing the middle of the screen, however tall it is
 function build(){const nav=$('#module-nav');nav.replaceChildren();for(const [id,name] of [['all','All'],...disciplines.map(d=>[d.id,d.name])]){const b=document.createElement('button');b.dataset.filter=id;b.textContent=name;b.setAttribute('aria-pressed',String(id===state.selected));b.addEventListener('click',()=>{state.selected=id;filter();setNavOpen(false);});nav.append(b);}
 $('#modules').replaceChildren();$('#tile-grid').replaceChildren();thumbnails.clear();let idx=0;
 // The hand collage is cut into side x side cells: the smallest square (at least 3 x 3) that holds every project.

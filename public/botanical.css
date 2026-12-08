@@ -222,7 +222,7 @@ body[data-view=pages] footer{scroll-snap-align:end}
 .slide-text{display:flex;flex-direction:column;align-items:flex-start;gap:0;position:relative;z-index:2}
 .slide-index{font:11px 'Courier New',monospace;letter-spacing:.12em;color:var(--accent)}
 .slide-cat{font:10px 'Courier New',monospace;letter-spacing:.14em;color:var(--muted);margin-top:8px}
-.slide-title{font:400 clamp(40px,5.6vw,92px)/.95 Arial,Helvetica,sans-serif;letter-spacing:-.065em;margin:28px 0 0;overflow-wrap:anywhere}
+.slide-title{font:400 clamp(36px,4.6vw,80px)/.95 Arial,Helvetica,sans-serif;letter-spacing:-.06em;margin:28px 0 0;overflow-wrap:break-word;hyphens:manual}
 .slide-sub{font-size:15px;line-height:1.45;color:var(--muted);margin:22px 0 0;max-width:26em}
 .slide-meta{font:11px/1.6 'Courier New',monospace;margin:18px 0 0;max-width:34em}
 .slide-open{margin-top:34px;font:11px 'Courier New',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);

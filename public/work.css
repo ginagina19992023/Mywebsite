@@ -26,7 +26,7 @@ body.wk a{color:inherit}
 .wk-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.6fr);gap:4%;padding:clamp(60px,11vh,130px) 0 56px}
 .wk-kicker{display:flex;gap:14px;align-items:center;font:11px var(--mono);letter-spacing:.1em;margin:0 0 34px;color:var(--muted)}
 .wk-kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
-.wk-title{font:500 clamp(40px,5.4vw,84px)/.98 var(--sans);letter-spacing:-.055em;margin:0;overflow-wrap:anywhere}
+.wk-title{font:500 clamp(40px,5.4vw,84px)/.98 var(--sans);letter-spacing:-.055em;margin:0;overflow-wrap:break-word}
 .wk-title .arrow{display:block;font:300 .42em/1 var(--sans);color:var(--muted);margin-bottom:.35em;letter-spacing:0}
 .wk-sub{font-size:16px;color:var(--muted);margin:22px 0 0;max-width:24em}
 .wk-meta{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:8%;align-self:end;padding-top:62px}
