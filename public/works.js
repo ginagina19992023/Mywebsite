@@ -171,7 +171,7 @@ const PortfolioWorks = [
     summary: ['A workshop project on AI-driven design creation that moves from the meta scale through the macro scale to the micro scale, with a stakeholder map, a web-development plan and a showcase of generated scenes and membrane-spray fabrication studies.'],
     contribution: ['VR scene building and AI-driven design inside the workshop team. Details are being collected.'],
     highlights: [], process: [],
-    cover: 'works/meta-ai-driven-builds/hero.jpg',
+    cover: 'works/meta-ai-driven-builds/01.jpg',
     theme: {accent: '#3b3fa0', tint: '#ececf8'}},
 
   {slug: 'vreeg-memory-palace', category: 'immersive', title: 'VREEG Memory Palace',
@@ -184,6 +184,7 @@ const PortfolioWorks = [
     contribution: ['VR environment design, definition of spatial variables, experimental workflow, and the link between architectural parameters and cognitive testing.'],
     highlights: [{n: '4', label: 'spatial variables per room'}],
     process: [{h: 'Generate', t: 'Grasshopper room variations.'}, {h: 'Test', t: 'Participants memorise objects in several VR rooms.'}, {h: 'Analyse', t: 'EEG classification and mixed-method analysis.'}],
+    cover: 'works/vreeg-memory-palace/01.jpg',
     theme: {accent: '#c9785a', tint: '#fbefe9'}},
 
   {slug: 'interactive-vr-loop', category: 'immersive', title: 'Interactive VR Loop',
@@ -219,6 +220,7 @@ const PortfolioWorks = [
     contribution: ['Developed the 9-channel circuit, trained the model, prototyped flexible PCB elements and real-time haptic feedback logic.'],
     highlights: [{n: '9', label: 'textile sensors on 5 channels'}, {n: '12', label: 'gestures recognised'}, {n: '89 %', label: 'compliance classification accuracy'}, {n: '4 / 5', label: 'SUS score'}],
     process: [{h: 'Sense', t: 'Place and wire textile sensors.'}, {h: 'Calibrate', t: 'Dynamic calibration per user.'}, {h: 'Classify', t: 'Random Forest on gesture features.'}, {h: 'Test', t: 'User sessions and SUS questionnaire.'}],
+    cover: 'works/gesture-detecting-gloves/01.jpg',
     theme: {accent: '#b8602c', tint: '#faeee5'}},
 
   {slug: 'skisole', category: 'interaction', title: 'SkiSole',
@@ -242,7 +244,7 @@ const PortfolioWorks = [
     contribution: ['Hackathon team member. My specific tasks are being confirmed.'],
     highlights: [], process: [],
     links: [{label: 'Compadre demo video', url: 'https://youtu.be/7aKqKEL-yXk'}],
-    cover: 'works/compadre-and-logi-mat/hero.jpg',
+    cover: 'works/compadre-and-logi-mat/cover.jpg',
     theme: {accent: '#cf9a00', tint: '#fbf5dc'}},
 
   // ───────── Games
@@ -334,7 +336,7 @@ const PortfolioWorks = [
     theme: {accent: '#2d7d6f', tint: '#e6f2ef'}},
 
   // ───────── Robotics
-  {slug: 'dual-arm-robotic-bartender', category: 'robotics', title: 'Robomates',
+  {slug: 'dual-arm-robotic-bartender', category: 'robotics', title: 'Robot Bartender',
     subtitle: 'A robot bartender that looks at you / head design, learned grasping, conversation',
     year: '2026', role: 'Team member: head and gripper design, system development', context: 'Team Robomates, XLeRobot platform with two SO-101 arms; team in Helsinki, Hangzhou and Taiwan', status: 'Ongoing; tested on the real robot, September 2026',
     tools: ['XLeRobot / SO-101', 'Imitation learning', 'VR teleoperation', 'Speech pipeline', '3D printing', 'three.js', 'Python'],
@@ -356,9 +358,11 @@ const PortfolioWorks = [
     images: [
       {src: 'works/dual-arm-robotic-bartender/award.jpg', w: 1280, h: 718, caption: '3rd place, Team Robomates, 1,250 euros.'},
       {src: 'works/dual-arm-robotic-bartender/seq.jpg', w: 1620, h: 1045, caption: 'The live demo in ten steps, from greeting the guest to handing the drink over, with what drives each step and which part is learned.'},
+      {video: 'works/dual-arm-robotic-bartender/v-vr.mp4', src: 'works/dual-arm-robotic-bartender/v-vr.jpg', w: 960, h: 540, caption: 'Teaching it: through the VR headset, the controllers drive the arm and the pink gripper live; every move is recorded as a lesson.'},
       {src: 'works/dual-arm-robotic-bartender/real-gripper.jpg', w: 960, h: 1280, caption: 'The gripper finger as printed: pink TPU on the SO-101 claw.'},
       {src: 'works/dual-arm-robotic-bartender/g-gripper.jpg', w: 1760, h: 1100, caption: 'The gripper finger drawn from the STL files: side, front and top, with why each part has its shape and the print settings.'},
       {src: 'works/dual-arm-robotic-bartender/g-clip-iterations.jpg', w: 1600, h: 369, caption: 'Fingertip clip iterations, from a simple hook to the wave clip that was printed and used.'},
+      {embed: 'works/dual-arm-robotic-bartender/head-demo.html', src: 'works/dual-arm-robotic-bartender/real-head.jpg', w: 16, h: 10, caption: 'Interactive head demo: try its moods and how it turns to a guest.'},
       {src: 'works/dual-arm-robotic-bartender/real-head.jpg', w: 1086, h: 1448, caption: 'The interaction head: a round lit eye above the depth camera, wearing a beret at the bar.'},
       {src: 'works/dual-arm-robotic-bartender/policy.jpg', w: 1620, h: 1015, caption: 'Left and right arm side by side: success counts, live tries and where each grasp actually closed.'},
       {video: 'works/dual-arm-robotic-bartender/v-real3.mp4', src: 'works/dual-arm-robotic-bartender/v-real3.jpg', w: 640, h: 480, caption: 'Many real tries at once, 6x speed. Every tile is one autonomous try.'}],

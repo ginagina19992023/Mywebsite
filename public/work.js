@@ -83,7 +83,8 @@
   hero.append(head, meta);
   page.append(hero);
 
-  const figures = work.images || [];
+  // The cover is already shown at the top: never repeat it among the figures.
+  const figures = (work.images || []).filter(f => work.coverVideo || !f.src || f.src !== work.cover || f.video || f.embed);
   const pair = el('section', 'wk-pair');
   const big = el('figure', 'wk-cover');
   if (work.coverVideo) {
