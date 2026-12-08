@@ -297,3 +297,6 @@ body[data-view=gallery] .metal-card.turning{transform:rotateY(90deg)!important;t
 
 /* Clear the fixed About window on the left (~0.5cm extra) */
 @media(min-width:761px){body[data-view=gallery] .collection-heading{padding-left:calc(10% + 20px)}body[data-view=gallery] #module-nav{margin-left:calc(10% + 20px)}}
+/* Flower shares the About card centre line (card: left 3.8%, 78px wide -> centre 3.8% + 39px) */
+@media(min-width:761px){#specimen-return{left:calc(3.8% + 39px - 72.5px)}}
+@media(min-width:761px) and (max-width:850px){#specimen-return{left:calc(3.8% + 39px - 52.5px)}}
