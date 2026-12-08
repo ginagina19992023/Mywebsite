@@ -2,19 +2,10 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
 <title>Robomates Head Demo</title>
 <style>
-:root{color-scheme:dark;--bg:#170b18;--panel:rgba(22,12,24,.72);--line:rgba(255,190,120,.22);--tx:#fff3e6;--dim:#c9ae9c;--acc:#ffb35c;--hot:#ff7a9c}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background-color:var(--bg);color:var(--tx);font:14px/1.5 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
-/* Bar atmosphere: static layered gradients, no animation, no cost at runtime */
-body{background:
- radial-gradient(38% 30% at 14% 22%,rgba(255,150,60,.34),transparent 62%),
- radial-gradient(34% 28% at 86% 18%,rgba(255,70,130,.28),transparent 62%),
- radial-gradient(40% 34% at 70% 88%,rgba(40,170,210,.26),transparent 64%),
- radial-gradient(26% 22% at 30% 80%,rgba(255,196,90,.18),transparent 62%),
- radial-gradient(5% 7% at 8% 62%,rgba(255,200,120,.55),transparent 70%),
- radial-gradient(4% 6% at 93% 56%,rgba(255,120,160,.5),transparent 70%),
- radial-gradient(3% 4% at 22% 9%,rgba(255,220,170,.5),transparent 70%),
- radial-gradient(3% 4% at 78% 7%,rgba(120,220,255,.45),transparent 70%),
- linear-gradient(180deg,#2a1224 0%,#170b18 48%,#0b060d 100%)}
+:root{--bg:#170b18;--panel:rgba(22,12,24,.72);--line:rgba(255,190,120,.22);--tx:#fff3e6;--dim:#c9ae9c;--acc:#ffb35c;--hot:#ff7a9c}
+*{box-sizing:border-box}html,body{margin:0;height:100%;color:var(--tx);font:14px/1.5 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
+/* Transparent: the page behind shows through (embedded in the portfolio). */
+html,body{background:transparent}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .panel{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:12px 14px;transition:opacity .2s,transform .2s}
 #L{left:12px;top:56px;width:272px;max-height:calc(100% - 150px);overflow:auto}

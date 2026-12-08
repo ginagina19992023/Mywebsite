@@ -294,3 +294,6 @@ body[data-view=gallery] .metal-card.turning{transform:rotateY(90deg)!important;t
 
 /* Covers are drawings: always show the whole sheet, never crop it. */
 .slide-figure img{aspect-ratio:auto;width:auto;max-width:100%;height:auto;object-fit:contain;background:none}
+
+/* Clear the fixed About window on the left (~0.5cm extra) */
+@media(min-width:761px){body[data-view=gallery] .collection-heading{padding-left:calc(10% + 20px)}body[data-view=gallery] #module-nav{margin-left:calc(10% + 20px)}}

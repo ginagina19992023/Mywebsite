@@ -41,7 +41,7 @@ body.wk a{color:inherit}
 .wk-pair figure{margin:0;position:relative}
 .wk-cover img,.wk-aside-fig img{display:block;width:100%;height:auto;background:#fff}
 .wk-cover img{width:auto;max-width:100%;max-height:78vh;object-fit:contain}
-.wk-aside-fig img{aspect-ratio:1;object-fit:cover}
+.wk-aside-fig img{height:auto;object-fit:contain}
 .wk-aside-fig button{display:block;width:100%;cursor:zoom-in}
 .wk-aside-fig .count{font:300 clamp(26px,2.6vw,40px)/1 var(--sans);color:var(--muted);margin-top:12px;letter-spacing:-.03em}
 .wk-cover.has-video video{display:block;height:78vh;max-width:100%;width:auto;background:#111}
@@ -150,3 +150,5 @@ body[data-category=robotics] .wk-process li:after{position:absolute;display:none
 
 .wk-fig video{display:block;width:100%;height:auto;background:#111}
 .wk-embed{position:relative;width:100%;background:#111}.wk-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+.wk-embed.wk-embed-page{background:none}

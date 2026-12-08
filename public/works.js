@@ -244,7 +244,7 @@ const PortfolioWorks = [
     contribution: ['Hackathon team member. My specific tasks are being confirmed.'],
     highlights: [], process: [],
     links: [{label: 'Compadre demo video', url: 'https://youtu.be/7aKqKEL-yXk'}],
-    cover: 'works/compadre-and-logi-mat/cover.jpg',
+    cover: 'works/compadre-and-logi-mat/banner.jpg',
     theme: {accent: '#cf9a00', tint: '#fbf5dc'}},
 
   // ───────── Games

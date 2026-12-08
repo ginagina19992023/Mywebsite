@@ -321,7 +321,7 @@ const WorkImages = {
    {
     "src": "works/vreeg-memory-palace/01.jpg",
     "caption": "VREEG Memory Palace: Grasshopper room variations tested in VR with EEG.",
-    "w": 1476,
+    "w": 1375,
     "h": 1655
    },
    {
@@ -338,7 +338,7 @@ const WorkImages = {
    {
     "src": "works/gesture-detecting-gloves/01.jpg",
     "caption": "Resistive textile sensors, Arduino acquisition and real-time gesture display.",
-    "w": 1566,
+    "w": 1535,
     "h": 1706
    }
   ]

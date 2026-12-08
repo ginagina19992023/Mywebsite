@@ -148,6 +148,7 @@
       if (fig.embed) {
         // Hosted video (Vimeo / YouTube): the frame keeps the poster's proportions.
         const frame = el('div', 'wk-embed'); frame.style.aspectRatio = fig.w + ' / ' + fig.h;
+        if (/\.html$/.test(fig.embed)) frame.classList.add('wk-embed-page'); // own pages: no dark backing
         const iframe = el('iframe'); iframe.src = fig.embed; iframe.loading = 'lazy'; iframe.title = fig.caption || work.title;
         iframe.allow = 'autoplay; fullscreen; picture-in-picture'; iframe.allowFullscreen = true;
         frame.append(iframe);
