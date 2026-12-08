@@ -171,20 +171,26 @@ const WorkImages = {
    {
     "src": "works/the-mutation-field/02.jpg",
     "caption": "Nuclear explosions since 1949, radiation mapping and the Polygon.",
-    "w": 1460,
-    "h": 1011
+    "w": 2400,
+    "h": 1659
    },
    {
     "src": "works/the-mutation-field/03.jpg",
-    "caption": "Site plan and study of memory.",
-    "w": 1381,
-    "h": 942
+    "caption": "Site plan, and the genes of memory: base substitutions, deletions and insertions applied to architectural elements.",
+    "w": 2400,
+    "h": 1637
+   },
+   {
+    "src": "works/the-mutation-field/05.jpg",
+    "caption": "Spatial typology and mutation study: twelve architecture types reduced to an alphabet of elements, then mutated, 3D-printed models.",
+    "w": 2400,
+    "h": 1259
    },
    {
     "src": "works/the-mutation-field/04.jpg",
     "caption": "Birdview isometric render and three interior renders.",
-    "w": 1238,
-    "h": 1008
+    "w": 2400,
+    "h": 1953
    }
   ]
  },

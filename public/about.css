@@ -46,7 +46,7 @@
 .ab-list li:last-child{border-bottom:0}
 .ab-list b{font:400 11px var(--mono);color:var(--muted);padding-top:3px}
 .ab-list a,.ab-tools a{color:var(--accent);text-underline-offset:3px}
-.ab-tools{margin:0 0 12px;font-size:14px;max-width:46em}
+.ab-tools{margin:0 0 12px;max-width:52em;display:grid;gap:18px}
 .ab-index{list-style:none;margin:0;padding:0}
 .ab-index a{display:grid;grid-template-columns:40px 1fr auto 14px;gap:14px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none}
 .ab-index small{font:10px var(--mono);color:var(--muted)}
@@ -69,9 +69,16 @@
 .ab-stage{overflow:clip}
 
 /* Living specimen: the flower from the home page, bottom right, links back to it */
-#about-flower{position:fixed;right:3.8%;bottom:4%;z-index:9;width:96px;display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font:9px 'Courier New',monospace;letter-spacing:.06em}
+#about-flower{position:fixed;left:calc(3.8% + 39px - 48px);bottom:4%;z-index:9;width:96px;display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font:9px 'Courier New',monospace;letter-spacing:.06em}
 #about-flower img{width:72px;height:auto;display:block;transform-origin:50% 100%;animation:about-flower-sway 6s ease-in-out infinite}
 #about-flower:hover img{animation-duration:2.4s}
 @keyframes about-flower-sway{0%,100%{rotate:-2deg}50%{rotate:2deg}}
-@media(max-width:760px){#about-flower{right:10px;bottom:12px;width:auto;font-size:7px;white-space:nowrap}#about-flower img{width:46px}body.about{padding-bottom:110px}}
+@media(max-width:760px){#about-flower{left:auto;right:10px;bottom:12px;width:auto;font-size:7px;white-space:nowrap}#about-flower img{width:46px}body.about{padding-bottom:110px}}
 @media(prefers-reduced-motion:reduce){#about-flower img{animation:none}}
+
+/* Tools: emphasis by type. Bold condensed capitals for the core drawing tools, a small mono label per group. */
+.ab-tools .tg small{display:block;font:9px/1 'Courier New',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.ab-tools .tg p{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.ab-tools .tg b,.ab-tools .tg span{font-family:'Arial Narrow','Helvetica Neue',Arial,sans-serif;font-stretch:condensed;text-transform:uppercase;letter-spacing:-.01em}
+.ab-tools .tg b{font-weight:700;font-size:clamp(22px,2.6vw,34px);line-height:1;color:var(--accent)}
+.ab-tools .tg span{font-weight:700;font-size:clamp(14px,1.4vw,17px);line-height:1.1;color:var(--ink)}

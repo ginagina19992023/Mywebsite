@@ -69,9 +69,9 @@
 
   const dust = [];   // shed particles
   const stamps = []; // prints left by clicks
-  let x = -999, y = -999, lastX = -999, lastY = -999, visible = false, frame = 0, press = 0, ink = '#1c2024';
+  let x = -999, y = -999, lastX = -999, lastY = -999, visible = false, frame = 0, press = 0, ink = '#a2978b';
   // Ink: Chinese ink on the light theme, white on the dark one.
-  const readInk = () => { ink = document.documentElement.dataset.theme === 'dark' ? '#f4f3ee' : '#1c2024'; };
+  const readInk = () => { ink = document.documentElement.dataset.theme === 'dark' ? '#f4f3ee' : '#a2978b'; };
   readInk();
   document.addEventListener('portfolio-theme-change', readInk);
   const wake = () => { if (!frame) frame = requestAnimationFrame(draw); };
