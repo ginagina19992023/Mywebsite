@@ -30,7 +30,7 @@
 - 修改 `public/index.html`、`public/botanical.css` 或对应脚本后，运行 `npm run preview:build` 重建单文件。
 - 拖动首页画布或在画布聚焦后按方向键推进生命周期。右上角半圆按钮切换主题。
 - 花和手的数据分别采样自 Mint 的 [Pink Lily Flower](https://mint.gg/free-3d-models/pink-lily-flower) 与 [Hand Base Mesh](https://mint.gg/free-3d-models/hand-base-mesh)，均为 CC0 1.0。
-- 背景场景与城市中的女性机器人来自 Mint 的 CC0 模型（Female Humanoid Robot、Parthenon Temple、Roman Aqueduct、Ancient Ruins、Roman Colosseum、Apartment Tower Block、Art Deco Skyscraper、Futuristic Building、Blue Spruce / Ash / Larch Tree、Mountain Valley Landscape、Mining Haul Truck、Bucket Wheel Excavator、Coal Mine Headframe），由 `scripts/sample-models.cjs` 采样为 `public/model-points.js`；地形扫描线与露天矿坑台地为程序生成。
+- 背景场景与城市中的女性机器人来自 Mint 的 CC0 模型（Female Humanoid Robot、Parthenon Temple、Roman Aqueduct、Ancient Ruins、Roman Colosseum、Apartment Tower Block、Art Deco Skyscraper、Futuristic Building、Blue Spruce / Ash / Larch Tree、Mountain Valley Landscape、Mining Haul Truck、Bucket Wheel Excavator、Coal Mine Headframe），由 `scripts/sample-models.cjs` 采样为 `public/model-points.js`；地形扫描线、露天矿坑台地和最后阶段的银河系（平放在矿坑同一轮廓与深度中：旋臂、井底星核、台阶位置的轨道环、星场）为程序生成。
 - 重新采样：把上述 GLB 下载到一个文件夹后运行 `node scripts/sample-models.cjs <文件夹>`，再运行 `npm run preview:build`。
 - 花的部位入口（自下而上）：种子—建筑，茎—沉浸式，叶—交互，花瓣—游戏，花心—机器人。
 

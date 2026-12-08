@@ -16,11 +16,12 @@ const software = canvas.getContext('2d', {alpha: true});
 const hotspots = [...document.querySelectorAll('[data-part]')];
 const landmarkIndex = {immersive: 0, interaction: 1, games: 2, robotics: 3, architecture: 4};
 const worlds = PointCloudWorlds.make(42000);
-const daylightWorlds = [[58, 88, 70], [98, 90, 82], [52, 72, 98], [118, 90, 62], [66, 98, 74]];
-const nightWorlds = [[130, 172, 150], [176, 166, 152], [140, 170, 210], [190, 160, 126], [128, 182, 146]];
+const daylightWorlds = [[58, 88, 70], [98, 90, 82], [52, 72, 98], [64, 70, 108], [118, 90, 62]];
+const nightWorlds = [[130, 172, 150], [176, 166, 152], [140, 170, 210], [160, 170, 228], [190, 160, 126]];
 const worldBuckets = Array.from({length: 16}, () => []);
+const flares = [];
 const eraStarts = [0, 1.46, 3.98, 5.62, 6.91, cloud.cycle];
-const sceneNames = ['Woodland', 'Colonnade', 'City / Cyborg', 'Open-pit terraces', 'Regrowth'];
+const sceneNames = ['Woodland', 'Colonnade', 'City / Cyborg', 'Galaxy', 'Open-pit terraces'];
 const phaseStarts = [0, .1, .43, 1.12, 1.97, 3.40, 4.43, 5.17, 5.90, 6.65, 7.65];
 const phaseNames = ['Seed', 'Rooting', 'Emergence', 'Growth', 'Bud', 'Bloom', 'Wilting', 'Shedding', 'Gathering', 'Falling seed', 'Seed'];
 const sceneName = $('#scene-name');
@@ -50,26 +51,48 @@ function resize() {
 }
 
 // Scatter-and-rebuild transition: every point leaves its form, drifts as loose dust and settles into the next one.
-function paintWorld(ctx, from, to, progress, ink, cos, sin, weight) {
+function paintWorld(ctx, from, to, progress, ink, cos, sin, weight, tilt = null) {
   const step = w < 560 ? 3 : 1;
   const radius = Math.min(145, Math.max(83, h * .17));
   const radiusSquared = radius * radius;
   const pointerStrength = reduced.matches ? 0 : cursor.impulse;
   for (const bucket of worldBuckets) bucket.length = 0;
+  flares.length = 0;
+  const now = performance.now() / 1000;
   const A = from.position, B = to?.position;
   const centre = w * .5, unit = Math.min(w, h);
   for (let k = 0; k < from.tone.length; k += step) {
     const o = k * 3;
-    let x = A[o], y = A[o + 1], z = A[o + 2], tone = from.tone[k];
+    let x = A[o], y = A[o + 1], z = A[o + 2], tone = from.tone[k], spark = from.spark[k], local = 0;
     if (B && progress > 0) {
       const grain = ((k * 2654435761) >>> 0) / 4294967296;
-      const local = cloud.smooth(grain * .38, grain * .38 + .62, progress);
+      local = cloud.smooth(grain * .38, grain * .38 + .62, progress);
+      spark = cloud.mix(spark, to.spark[k], local);
       const loose = Math.sin(local * Math.PI);
       const n1 = ((k * 40503) % 997) / 997 - .5, n2 = ((k * 9301) % 991) / 991 - .5, n3 = ((k * 7907) % 983) / 983 - .5;
       x = cloud.mix(x, B[o], local) + loose * (n1 * 1.5 + Math.sin(local * 5 + k) * .2);
       y = cloud.mix(y, B[o + 1], local) + loose * (.55 + n2 * 1.1);
       z = cloud.mix(z, B[o + 2], local) + loose * n3 * 1.5;
       tone = cloud.mix(tone, to.tone[k], local) * (1 - loose * .45);
+    }
+    // Galaxy camera: the disk is first seen from above and swings down to lie flat as the drag continues.
+    if (tilt) {
+      const disk = (tilt.from && A[o + 1] < -1.3 ? 1 - local : 0) + (tilt.to && B[o + 1] < -1.3 ? local : 0);
+      const amount = disk * tilt.amount;
+      if (amount > 0) {
+        const angle = amount * 1.22, c = Math.cos(angle), s = Math.sin(angle);
+        const dy = y - tilt.cy, dz = z - tilt.cz;
+        y = tilt.cy + dy * c - dz * s * 1.18 + amount * 1.5;
+        z = tilt.cz + dy * s + dz * c;
+        x *= 1 - amount * .12;
+      }
+    }
+    // Twinkling stars: each flickers on its own rhythm, flaring briefly then fading.
+    let flare = false;
+    if (spark > 0) {
+      const flick = reduced.matches ? .3 : (.5 + .5 * Math.sin(now * (.9 + (k % 7) * .38) + k * 2.17)) ** 7;
+      tone *= 1 - spark * (.7 - 1.5 * flick);
+      flare = spark > .5 && flick > .82;
     }
     const worldX = x * cos + z * sin;
     const back = (-x * sin + z * cos) + 2;
@@ -96,6 +119,7 @@ function paintWorld(ctx, from, to, progress, ink, cos, sin, weight) {
     const alpha = (.13 + .55 * cloud.smooth(.08, .40, clearance) + lift) * tone * weight;
     const bucket = Math.min(15, Math.floor(alpha * 20));
     if (bucket > 0) worldBuckets[bucket].push(px, py);
+    if (flare && alpha > .12) flares.push(px, py, Math.min(1, alpha * 1.4));
   }
   ctx.fillStyle = `rgb(${ink.join(',')})`;
   const size = w < 560 ? 1.25 : 1.1;
@@ -104,6 +128,16 @@ function paintWorld(ctx, from, to, progress, ink, cos, sin, weight) {
     if (!list.length) continue;
     ctx.globalAlpha = v / 20;
     for (let j = 0; j < list.length; j += 2) ctx.fillRect(list[j], list[j + 1], size, size);
+  }
+  // Flaring stars get a small four-point glint.
+  for (let j = 0; j < flares.length; j += 3) {
+    const fx = flares[j], fy = flares[j + 1];
+    ctx.globalAlpha = flares[j + 2];
+    ctx.fillRect(fx - 2.5, fy + .1, 6, .9);
+    ctx.fillRect(fx + .1, fy - 2.5, .9, 6);
+    ctx.globalAlpha = flares[j + 2] * .5;
+    ctx.fillRect(fx - 3.5, fy + .3, 8, .5);
+    ctx.fillRect(fx + .3, fy - 3.5, .5, 8);
   }
   ctx.globalAlpha = 1;
 }
@@ -120,7 +154,10 @@ function drawWorld(ctx, yaw) {
   const angle = Math.sin(yaw) * .15;
   const colors = PortfolioTheme.dark ? nightWorlds : daylightWorlds;
   const ink = colors[index].map((channel, i) => Math.round(cloud.mix(channel, colors[next][i], progress)));
-  paintWorld(ctx, worlds[index], worlds[next], progress, ink, Math.cos(angle), Math.sin(angle), weight);
+  const galaxy = sceneNames.indexOf('Galaxy');
+  const tilt = index === galaxy || next === galaxy ? {from: index === galaxy, to: next === galaxy, cy: -2.6, cz: -5.2,
+    amount: index === galaxy ? 1 - cloud.smooth(.04, .6, stage) : 1} : null;
+  paintWorld(ctx, worlds[index], worlds[next], progress, ink, Math.cos(angle), Math.sin(angle), weight, tilt);
   if (state.view === 'flower') {
     const label = sceneNames[progress > .5 ? next : index];
     if (sceneName.textContent !== label) sceneName.textContent = label;
@@ -395,6 +432,7 @@ function word(text){const c=$('#dot-word'),cx=c.getContext('2d');cx.clearRect(0,
 function setView(view, part) {
   state.view = view;
   document.body.dataset.view = view;
+  if (view === 'pages') requestPagesFlower();
   const home = view === 'flower';
   $('#collection').hidden = home;
   $('#specimen-return').hidden = home;
@@ -545,6 +583,62 @@ document.addEventListener('portfolio-theme-change', () => {
 const servedSite = location.protocol !== 'file:' && !document.body.hasAttribute('data-standalone');
 if(servedSite)fetch('/api/site-data').then(r=>{if(!r.ok)throw Error('No project API');return r.json();}).then(data=>{if(!Array.isArray(data.projects)||!data.projects.length)return;data.projects.forEach(p=>{const text=String(p.category||'').toLowerCase(),d=disciplines.find(d=>text.includes(d.id))||disciplines[2];if(!d.works.some(w=>w.title===p.title))d.works.push({title:p.title,subtitle:p.category||'Published project'});const work=d.works.find(w=>w.title===p.title);work.url='/project/'+encodeURIComponent(p.slug);});build();}).catch(()=>{});
 let revision='';if(servedSite)setInterval(async()=>{try{const r=await fetch('revision.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const s=(await r.text()).trim();if(revision&&s!==revision)location.reload();revision=s;}catch{}},1800);
+// Pages: one lily fixed behind the wall. Scrolling down runs it through its life cycle, scrolling up runs it back.
+const pagesFlower = document.createElement('canvas');
+pagesFlower.id = 'pages-flower';
+pagesFlower.setAttribute('aria-hidden', 'true');
+$('#collection').prepend(pagesFlower);
+const pagesCycle = {phase: 0, frame: 0};
+function pagesTarget() {
+  const room = document.documentElement.scrollHeight - innerHeight;
+  return room > 0 ? Math.min(1, Math.max(0, scrollY / room)) * cloud.cycle * .999 : cloud.bloomPhase;
+}
+function paintPagesFlower() {
+  pagesCycle.frame = 0;
+  if (state.view !== 'pages') return;
+  const goal = pagesTarget();
+  pagesCycle.phase = reduced.matches ? goal : pagesCycle.phase + (goal - pagesCycle.phase) * .14;
+  if (Math.abs(goal - pagesCycle.phase) < .002) pagesCycle.phase = goal;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const width = pagesFlower.clientWidth, height = pagesFlower.clientHeight;
+  if (!width || !height) return;
+  if (pagesFlower.width !== Math.round(width * dpr) || pagesFlower.height !== Math.round(height * dpr)) {
+    pagesFlower.width = Math.round(width * dpr);
+    pagesFlower.height = Math.round(height * dpr);
+  }
+  const ctx = pagesFlower.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  const turn = pagesCycle.phase / cloud.cycle;
+  cloud.paint(ctx, {yaw: 3.15 + turn * Math.PI, phase: pagesCycle.phase, flat: 0, x: width * .5, y: height * .42,
+    scale: Math.min(width * .44, height * .3), step: width < 500 ? 4 : 2, dark: PortfolioTheme.dark});
+  if (pagesCycle.phase !== goal) pagesCycle.frame = requestAnimationFrame(paintPagesFlower);
+}
+function requestPagesFlower() {
+  if (!pagesCycle.frame) pagesCycle.frame = requestAnimationFrame(paintPagesFlower);
+}
+addEventListener('scroll', requestPagesFlower, {passive: true});
+addEventListener('resize', requestPagesFlower);
+document.addEventListener('portfolio-theme-change', () => { pagesFlower.width = 0; requestPagesFlower(); });
+
+// Pages depth: the pointer's offset from the centre eases into --px/--py; CSS moves each layer by its own amount.
+const parallax = {x: 0, y: 0, goalX: 0, goalY: 0, frame: 0};
+function easeParallax() {
+  parallax.frame = 0;
+  parallax.x += (parallax.goalX - parallax.x) * .075;
+  parallax.y += (parallax.goalY - parallax.y) * .075;
+  if (Math.abs(parallax.goalX - parallax.x) < .002 && Math.abs(parallax.goalY - parallax.y) < .002) {
+    parallax.x = parallax.goalX; parallax.y = parallax.goalY;
+  } else parallax.frame = requestAnimationFrame(easeParallax);
+  document.body.style.setProperty('--px', parallax.x.toFixed(4));
+  document.body.style.setProperty('--py', parallax.y.toFixed(4));
+}
+addEventListener('pointermove', event => {
+  if (event.pointerType === 'touch' || reduced.matches || state.view !== 'pages') return;
+  parallax.goalX = event.clientX / innerWidth * 2 - 1;
+  parallax.goalY = event.clientY / innerHeight * 2 - 1;
+  if (!parallax.frame) parallax.frame = requestAnimationFrame(easeParallax);
+}, {passive: true});
 // Filter bar folds into a turning point-cloud seed when the reader scrolls past it.
 const navSeed = $('#nav-seed');
 const seedCanvas = navSeed.querySelector('canvas');

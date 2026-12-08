@@ -185,3 +185,23 @@ body[data-view=gallery] #tile-grid:not(.focused) .metal-card .card-label span{fo
 footer .footer-links{display:flex;gap:22px}
 body[data-view=pages] .specimen-card .specimen-cover{width:240px;border:1px solid var(--line);margin-bottom:12px}
 #home{text-decoration:none;color:inherit}
+
+/* Pages depth: layers follow the pointer by different amounts, so the far plate drifts slowly and
+   the cards in front move most. Uses the separate translate property to leave existing transforms alone. */
+body[data-view=pages] .module-study{translate:calc(var(--px,0) * -14px) calc(var(--py,0) * -10px)}
+body[data-view=pages] .module-hatch,body[data-view=pages] .module-rule{translate:calc(var(--px,0) * -5px) calc(var(--py,0) * -3px)}
+body[data-view=pages] .module-heading,body[data-view=pages] .module-meta{translate:calc(var(--px,0) * -8px) calc(var(--py,0) * -5px)}
+body[data-view=pages] .module-statement{translate:calc(var(--px,0) * -24px) calc(var(--py,0) * -15px)}
+body[data-view=pages] .specimen-card{translate:calc(var(--px,0) * -36px * var(--depth,1)) calc(var(--py,0) * -24px * var(--depth,1))}
+body[data-view=pages] .specimen-card:nth-child(2n){--depth:1.35}
+body[data-view=pages] .specimen-card:nth-child(3n){--depth:.8}
+body[data-view=pages] .specimen-card canvas,body[data-view=pages] .specimen-card .specimen-cover{translate:calc(var(--px,0) * 5px) calc(var(--py,0) * 4px)}
+@media(prefers-reduced-motion:reduce){body[data-view=pages] *{translate:none!important}}
+
+/* One lily fixed behind the Pages wall; the per-module plates give way to it. */
+#pages-flower{display:none}
+body[data-view=pages] #pages-flower{display:block;position:fixed;left:17vw;top:16vh;width:42vw;height:62vh;z-index:0;pointer-events:none;
+  translate:calc(var(--px,0) * -14px) calc(var(--py,0) * -10px)}
+body[data-view=pages] #modules,body[data-view=pages] footer,body[data-view=pages] .collection-heading{position:relative;z-index:1}
+body[data-view=pages] .module-study{display:none}
+@media(max-width:560px){body[data-view=pages] #pages-flower{left:14vw;top:18vh;width:76vw;height:50vh}}
