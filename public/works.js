@@ -358,11 +358,11 @@ const PortfolioWorks = [
     images: [
       {src: 'works/dual-arm-robotic-bartender/award.jpg', w: 1280, h: 718, caption: '3rd place, Team Robomates, 1,250 euros.'},
       {src: 'works/dual-arm-robotic-bartender/seq.jpg', w: 1620, h: 1045, caption: 'The live demo in ten steps, from greeting the guest to handing the drink over, with what drives each step and which part is learned.'},
+      {embed: 'works/dual-arm-robotic-bartender/head-demo.html', src: 'works/dual-arm-robotic-bartender/real-head.jpg', w: 16, h: 10, caption: 'Interactive head and body: play the twelve-step service story, turn and tilt the head, explode the parts, see through the shell, click any part to learn what it does. Drag to rotate; F for fullscreen.'},
       {video: 'works/dual-arm-robotic-bartender/v-vr.mp4', src: 'works/dual-arm-robotic-bartender/v-vr.jpg', w: 960, h: 540, caption: 'Teaching it: through the VR headset, the controllers drive the arm and the pink gripper live; every move is recorded as a lesson.'},
       {src: 'works/dual-arm-robotic-bartender/real-gripper.jpg', w: 960, h: 1280, caption: 'The gripper finger as printed: pink TPU on the SO-101 claw.'},
       {src: 'works/dual-arm-robotic-bartender/g-gripper.jpg', w: 1760, h: 1100, caption: 'The gripper finger drawn from the STL files: side, front and top, with why each part has its shape and the print settings.'},
       {src: 'works/dual-arm-robotic-bartender/g-clip-iterations.jpg', w: 1600, h: 369, caption: 'Fingertip clip iterations, from a simple hook to the wave clip that was printed and used.'},
-      {embed: 'works/dual-arm-robotic-bartender/head-demo.html', src: 'works/dual-arm-robotic-bartender/real-head.jpg', w: 16, h: 10, caption: 'Interactive head demo: try its moods and how it turns to a guest.'},
       {src: 'works/dual-arm-robotic-bartender/real-head.jpg', w: 1086, h: 1448, caption: 'The interaction head: a round lit eye above the depth camera, wearing a beret at the bar.'},
       {src: 'works/dual-arm-robotic-bartender/policy.jpg', w: 1620, h: 1015, caption: 'Left and right arm side by side: success counts, live tries and where each grasp actually closed.'},
       {video: 'works/dual-arm-robotic-bartender/v-real3.mp4', src: 'works/dual-arm-robotic-bartender/v-real3.jpg', w: 640, h: 480, caption: 'Many real tries at once, 6x speed. Every tile is one autonomous try.'}],
