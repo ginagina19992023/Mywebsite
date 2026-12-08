@@ -52,6 +52,7 @@ const PortfolioWorks = [
       {h: 'Recall the gesture', t: 'The act of mining the sandstone becomes the language of the new roof.'},
       {h: 'Structure', t: 'Folded plate roof, ribs, beams and piers with a numbered layer schedule.'},
       {h: 'Model', t: 'Final physical models of the vaulted roof and pools.'}],
+    cover: 'works/the-urban-oasis/hero.jpg',
     theme: {accent: '#2f7f86', tint: '#e8f3f3'}},
 
   {slug: 'the-townhub', category: 'architecture', title: 'The Townhub',
@@ -70,6 +71,7 @@ const PortfolioWorks = [
       {h: 'Container', t: 'The interior waiting hall opened to casual civic activity.'},
       {h: 'Fusion', t: 'Twist, punch and merge studies where new volumes meet old arches.'},
       {h: 'Space', t: 'Level plans and a section of the interior streetscape.'}],
+    cover: 'works/the-townhub/hero.jpg',
     theme: {accent: '#c0272d', tint: '#f9eaeb'}},
 
   {slug: 'spears-to-hooks', category: 'architecture', title: 'Spears to Hooks',
@@ -116,6 +118,7 @@ const PortfolioWorks = [
       {h: 'Concept', t: 'Public realm and efficiency; city scale and human scale.'},
       {h: 'Facade', t: 'Louver density derived from a city-wall brick pattern.'},
       {h: 'Climate', t: 'Wind environment and sustainability strategies.'}],
+    cover: 'works/green-belt/hero.jpg',
     theme: {accent: '#4a7c3a', tint: '#eef3e9'}},
 
   // ───────── Immersive
@@ -129,6 +132,10 @@ const PortfolioWorks = [
     contribution: ['Planned and developed the game; level design, 3D art and VR development.', 'Shown as outstanding coursework at the Aalto Virtual World Design Exhibition and the 2024 Demo Day.'],
     highlights: [{n: '3 / 12', label: 'chapters and puzzle levels'}, {n: '2', label: 'exhibitions at Aalto, 2024'}],
     process: [{h: 'Prototype', t: 'Rhino, Grasshopper and Blender study models of the space.'}, {h: 'Build', t: 'Unity interactions for each puzzle, tested on Meta headsets.'}, {h: 'Show', t: 'Virtual World Design Exhibition and Demo Day.'}],
+    images: [
+      {embed: 'https://player.vimeo.com/video/1086024524', src: 'works/echo-within/v1.jpg', w: 1280, h: 720, caption: 'Playthrough video.'},
+      {src: 'works/echo-within/01.jpg', w: 1224, h: 445, caption: 'Level preview and spatial game system. Aalto Media School, Design Virtual Worlds.'}],
+    cover: 'works/echo-within/hero.jpg',
     theme: {accent: '#12707a', tint: '#e4f1f2'}},
 
   {slug: 'seiglu', category: 'immersive', title: 'Seiglu',
@@ -141,6 +148,7 @@ const PortfolioWorks = [
     contribution: ['Processed the point-cloud material and designed the VR interaction logic in Unity and C#.'],
     highlights: [{n: '8', label: 'scenes, from approach to new configuration'}],
     process: [{h: 'Scan', t: 'Point-cloud capture and cleanup.'}, {h: 'Stages', t: 'Social, thermal and site-specific layers of resilience.'}, {h: 'Interact', t: 'Explore, touch and rebuild the house.'}],
+    cover: 'works/seiglu/hero.jpg',
     theme: {accent: '#3f7a8a', tint: '#e7f0f3'}},
 
   {slug: 'soundscape-incubator', category: 'immersive', title: 'Soundscape Incubator',
@@ -153,6 +161,7 @@ const PortfolioWorks = [
     contribution: ['VR model building, structure design, data collection and presentation; eye tracking, GSR and EEG-related workflows, interviews and questionnaires.'],
     highlights: [{n: '9', label: 'testees'}, {n: '4', label: 'conditions: nature or urban, music or silent'}],
     process: [{h: 'Reconstruct', t: 'Photogrammetry of the interiors.'}, {h: 'Vary', t: 'Lighting, geometry and soundscape.'}, {h: 'Measure', t: 'Questionnaires, SAM, eye tracking.'}, {h: 'Conclude', t: 'Geophony, anthrophony and hi-fi or lo-fi shape the level of creativity.'}],
+    cover: 'works/soundscape-incubator/hero.jpg',
     theme: {accent: '#c27b17', tint: '#faf1e0'}},
 
   {slug: 'meta-ai-driven-builds', category: 'immersive', title: 'Meta: AI-driven builds',
@@ -162,6 +171,7 @@ const PortfolioWorks = [
     summary: ['A workshop project on AI-driven design creation that moves from the meta scale through the macro scale to the micro scale, with a stakeholder map, a web-development plan and a showcase of generated scenes and membrane-spray fabrication studies.'],
     contribution: ['VR scene building and AI-driven design inside the workshop team. Details are being collected.'],
     highlights: [], process: [],
+    cover: 'works/meta-ai-driven-builds/hero.jpg',
     theme: {accent: '#3b3fa0', tint: '#ececf8'}},
 
   {slug: 'vreeg-memory-palace', category: 'immersive', title: 'VREEG Memory Palace',
@@ -187,6 +197,7 @@ const PortfolioWorks = [
     contribution: ['Research question, prototype, nesting optimisation and the Rhino and Grasshopper pipeline.'],
     highlights: [{n: '182', label: 'reclaimed timber pieces in the data set'}, {n: '4', label: 'levels of AR guidance'}, {n: '37.6 %', label: 'of the structure from reclaimed timber in one preliminary nesting run'}],
     process: [{h: 'Scan', t: 'Pieces from the data set and stones from photos.'}, {h: 'Nest', t: 'CP-SAT cutting plan under length and rule constraints.'}, {h: 'Guide', t: 'Four guidance levels and who decides at each.'}, {h: 'Ledger', t: 'Every override is recorded.'}],
+    cover: 'works/designing-with-scarcity/hero.jpg',
     theme: {accent: '#8b5e34', tint: '#f3ebe2'}},
 
   // ───────── Interaction
@@ -222,6 +233,7 @@ const PortfolioWorks = [
     contribution: ['Hackathon team member. My specific tasks are being confirmed.'],
     highlights: [], process: [],
     links: [{label: 'Compadre demo video', url: 'https://youtu.be/7aKqKEL-yXk'}],
+    cover: 'works/compadre-and-logi-mat/hero.jpg',
     theme: {accent: '#cf9a00', tint: '#fbf5dc'}},
 
   // ───────── Games
@@ -257,6 +269,7 @@ const PortfolioWorks = [
     contribution: ['Music-driven interactions, progression systems and culturally grounded level mechanics.', 'Second Prize, 2025 Artificial Intelligence + Esports Innovation Competition.'],
     highlights: [{n: '2nd', label: 'prize, AI + Esports Innovation Competition 2025'}],
     process: [], links: [{label: 'Download folder', url: 'https://drive.google.com/drive/folders/15VPpaDM23vx2LUX9fSxCxfCszw-URx5R'}],
+    cover: 'works/li-river-echoes/hero.jpg',
     theme: {accent: '#8a3fa8', tint: '#f3e8f7'}},
 
   {slug: 'the-incompetent-hero', category: 'games', title: 'The Incompetent Hero',
@@ -267,23 +280,37 @@ const PortfolioWorks = [
     contribution: ['Designed the ecological feedback loop and the inverse progression mechanics.'],
     highlights: [], process: [],
     links: [{label: 'Play on itch.io', url: 'https://rungina-run.itch.io/the-incompetent-hero'}],
+    cover: 'works/the-incompetent-hero/cover.jpg',
+    images: [
+      {embed: 'https://player.vimeo.com/video/1097421955', src: 'works/the-incompetent-hero/v1.jpg', w: 1280, h: 768, caption: 'Gameplay video.'},
+      {src: 'works/the-incompetent-hero/01.jpg', w: 1293, h: 720, caption: 'Title screen.'},
+      {src: 'works/the-incompetent-hero/cover.jpg', w: 1600, h: 1098, caption: 'Key art.'}],
     theme: {accent: '#a33a3a', tint: '#f7ebeb'}},
 
-  {slug: 'rolling-through-mokki', category: 'games', title: 'Rolling Through Mokki',
+  {slug: 'rolling-through-mokki', category: 'games', title: 'Rolling Through Mökki',
     subtitle: 'Game jam / puzzle',
     year: '2024–2025', role: '3D environmental art and level design', context: 'Aalto GN Game Jam 16', status: 'Playable page on itch.io',
     tools: ['Unity', 'Rhino', 'Blender'],
     summary: ['A 3D puzzle game made in a game jam, covering scene art, level design and spatial storytelling in a Unity, Rhino and Blender workflow.'],
     contribution: ['3D environmental art and level design.'], highlights: [], process: [],
-    links: [{label: 'Game jam entry', url: 'https://itch.io/jam/gn-game-jam-16/rate/3382174'}],
+    links: [{label: 'Game page on itch.io', url: 'https://marshmellooz.itch.io/rolling-through-mokki'}, {label: 'Game jam entry', url: 'https://itch.io/jam/gn-game-jam-16/rate/3382174'}],
+    cover: 'works/rolling-through-mokki/cover.jpg',
+    images: [
+      {embed: 'https://player.vimeo.com/video/1086215634?h=ed7ec9ff0c', src: 'works/rolling-through-mokki/v1.jpg', w: 1280, h: 720, caption: 'Gameplay video.'},
+      {embed: 'https://www.youtube-nocookie.com/embed/MUAaJTPIRTU', src: 'works/rolling-through-mokki/v2.jpg', w: 1280, h: 720, caption: 'Trailer from the itch.io page.'},
+      {src: 'works/rolling-through-mokki/cover.jpg', w: 990, h: 990, caption: 'Cover art from the itch.io page.'}],
     theme: {accent: '#3e7d4f', tint: '#e9f3ec'}},
 
   {slug: 'limbool', category: 'games', title: 'LIMBOOL',
     subtitle: 'Game jam / 3D prototype',
-    year: '2024–2025', role: 'Game design, level design, 3D art, project management', context: 'Aalto GN Game Jam, FGJ Espoo Game Lab', status: 'Archive in preparation',
+    year: '2024–2025', role: 'Game design, level design, 3D art, project management', context: 'Aalto GN Game Jam, FGJ Espoo Game Lab', status: 'Game jam prototype; video',
     tools: ['Unity', 'Rhino', 'Blender'],
     summary: ['A 3D game prototype made in a game jam, led and contributed to across project management, scene art, level design and spatial storytelling.'],
     contribution: ['Game design, level design, 3D art and project management.'], highlights: [], process: [],
+    cover: 'works/limbool/cover.jpg',
+    images: [
+      {embed: 'https://www.youtube-nocookie.com/embed/ZnRIxMh6udo', src: 'works/limbool/cover.jpg', w: 1280, h: 720, caption: 'Gameplay video.'}],
+    links: [{label: 'Video on YouTube', url: 'https://youtu.be/ZnRIxMh6udo'}],
     theme: {accent: '#6b4fa3', tint: '#efeaf7'}},
 
   {slug: 'yunmengshan-academy', category: 'games', title: 'Yunmengshan Academy',

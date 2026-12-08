@@ -489,6 +489,48 @@ function filter(){
     el.classList.toggle('cover-mode',focused&&!out);
   });
 }
+// Pages: every project is one full-screen slide; scroll-snap moves from one to the next.
+function makeSlide(work, d, index, total) {
+  const slide = document.createElement('article');
+  slide.className = 'project-slide';
+  slide.dataset.category = d.id;
+  slide.style.setProperty('--accent', work.theme?.accent || 'var(--ink)');
+  const text = document.createElement('div');
+  text.className = 'slide-text';
+  const add = (tag, cls, value) => { const e = document.createElement(tag); e.className = cls; e.textContent = value; text.append(e); return e; };
+  add('span', 'slide-index', String(index + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0'));
+  add('span', 'slide-cat', d.part.toUpperCase() + ' / ' + d.name.toUpperCase());
+  add('h3', 'slide-title', work.title);
+  if (work.subtitle) add('p', 'slide-sub', work.subtitle);
+  const facts = [work.year, work.role].filter(Boolean).join('  ·  ');
+  if (facts) add('p', 'slide-meta', facts);
+  const open = document.createElement('a');
+  open.className = 'slide-open';
+  open.href = 'work.html?w=' + encodeURIComponent(work.slug || work.title);
+  open.textContent = 'Open project →';
+  text.append(open);
+  const figure = document.createElement('a');
+  figure.className = 'slide-figure';
+  figure.href = open.href;
+  figure.tabIndex = -1;
+  figure.setAttribute('aria-hidden', 'true');
+  if (work.cover) {
+    const image = document.createElement('img');
+    image.src = work.cover; image.alt = ''; image.loading = 'lazy'; image.decoding = 'async';
+    figure.append(image);
+  } else {
+    const canvas = document.createElement('canvas');
+    figure.append(canvas); figure.classList.add('poster');
+    thumb(canvas, index);
+  }
+  slide.append(text, figure);
+  slideWatch.observe(slide);
+  return slide;
+}
+// The slide that fills most of the screen is "current"; the others recede, so moving between them reads as one cut.
+const slideWatch = new IntersectionObserver(entries => {
+  for (const e of entries) e.target.classList.toggle('is-current', e.isIntersecting);
+}, {threshold: .55});
 function build(){const nav=$('#module-nav');nav.replaceChildren();for(const [id,name] of [['all','All'],...disciplines.map(d=>[d.id,d.name])]){const b=document.createElement('button');b.dataset.filter=id;b.textContent=name;b.setAttribute('aria-pressed',String(id===state.selected));b.addEventListener('click',()=>{state.selected=id;filter();setNavOpen(false);});nav.append(b);}
 $('#modules').replaceChildren();$('#tile-grid').replaceChildren();thumbnails.clear();let idx=0;
 // The hand collage is cut into side x side cells: the smallest square (at least 3 x 3) that holds every project.
@@ -501,10 +543,11 @@ meta.innerHTML=`<span>FILE <b>0${order}</b>/0${disciplines.length}</span><span>W
 for(const item of ['DRAWINGS','MODELS','PHOTOS','PROCESS']){const e=document.createElement('span');e.className='evidence';e.textContent=item;meta.append(e);}
 const rule=document.createElement('span');rule.className='module-rule';rule.setAttribute('aria-hidden','true');
 const hatch=document.createElement('span');hatch.className='module-hatch';hatch.setAttribute('aria-hidden','true');
-section.append(meta,rule,hatch);const study=document.createElement('canvas');study.className='module-study';study.setAttribute('aria-hidden','true');section.append(study);thumb(study,disciplines.indexOf(d));const quote=document.createElement('p');quote.className='module-statement';quote.textContent=({architecture:'Spaces shaped by material, use and human life.',robotics:'From a physical gesture to a system that responds.',interaction:'Small interfaces. Human consequences.',immersive:'A place can be imagined, entered and remembered.',games:'Rules become experiences when someone begins to play.'})[d.id];section.append(quote);const grid=document.createElement('div');grid.className='specimen-grid';
+section.append(meta,rule,hatch);const study=document.createElement('canvas');study.className='module-study';study.setAttribute('aria-hidden','true');section.append(study);thumb(study,disciplines.indexOf(d));const quote=document.createElement('p');quote.className='module-statement';quote.textContent=({architecture:'Spaces shaped by material, use and human life.',robotics:'From a physical gesture to a system that responds.',interaction:'Small interfaces. Human consequences.',immersive:'A place can be imagined, entered and remembered.',games:'Rules become experiences when someone begins to play.'})[d.id];section.append(quote);const grid=document.createElement('div');grid.className='slide-stack';
 d.works.forEach(work => {
   const index = idx++;
-  for (const gallery of [false, true]) {
+  grid.append(makeSlide(work, d, index, total));
+  for (const gallery of [true]) {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = gallery ? 'metal-card' : 'specimen-card';

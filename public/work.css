@@ -146,3 +146,4 @@ body[data-category=robotics] .wk-process li:after{position:absolute;display:none
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 .wk-fig video{display:block;width:100%;height:auto;background:#111}
+.wk-embed{position:relative;width:100%;background:#111}.wk-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}

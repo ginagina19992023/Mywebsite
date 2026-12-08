@@ -137,6 +137,15 @@
     figures.forEach((fig, i) => {
       const f = el('figure', 'wk-fig ' + (fig.h > fig.w * .95 ? 'tall' : 'wide'));
       const cap = el('figcaption'); cap.append(el('b', null, '(' + pad(i + 1) + ')'), document.createTextNode(' ' + (fig.caption || '')));
+      if (fig.embed) {
+        // Hosted video (Vimeo / YouTube): the frame keeps the poster's proportions.
+        const frame = el('div', 'wk-embed'); frame.style.aspectRatio = fig.w + ' / ' + fig.h;
+        const iframe = el('iframe'); iframe.src = fig.embed; iframe.loading = 'lazy'; iframe.title = fig.caption || work.title;
+        iframe.allow = 'autoplay; fullscreen; picture-in-picture'; iframe.allowFullscreen = true;
+        frame.append(iframe);
+        f.classList.add('video'); f.append(frame, cap); wall.append(f);
+        return;
+      }
       if (fig.video) {
         // Short silent loops play inline; the poster doubles as the lightbox image.
         const v = el('video'); v.src = fig.video; v.poster = fig.src; v.muted = true; v.loop = true; v.playsInline = true;

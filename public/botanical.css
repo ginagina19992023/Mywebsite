@@ -205,3 +205,39 @@ body[data-view=pages] #pages-flower{display:block;position:fixed;left:17vw;top:1
 body[data-view=pages] #modules,body[data-view=pages] footer,body[data-view=pages] .collection-heading{position:relative;z-index:1}
 body[data-view=pages] .module-study{display:none}
 @media(max-width:560px){body[data-view=pages] #pages-flower{left:14vw;top:18vh;width:76vw;height:50vh}}
+
+/* ───── Pages: one project per screen. Scroll snaps from slide to slide; the current one is sharp,
+   its neighbours recede, so the change reads as one continuous cut. ───── */
+html:has(body[data-view=pages]){scroll-snap-type:y mandatory}
+body[data-view=pages] .module{min-height:0;overflow:visible;padding-bottom:0}
+body[data-view=pages] .module-heading{scroll-snap-align:start;scroll-margin-top:120px}
+body[data-view=pages] .module-statement{margin:60px 0 18vh 40%}
+body[data-view=pages] footer{scroll-snap-align:end}
+.slide-stack{position:relative}
+.project-slide{position:relative;min-height:100svh;scroll-snap-align:start;scroll-snap-stop:always;display:grid;
+  grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:5%;align-items:center;padding:14vh 0 10vh;
+  border-top:1px solid var(--line);opacity:.12;transform:translateY(48px);
+  transition:opacity .8s ease,transform 1s cubic-bezier(.2,.7,.1,1)}
+.project-slide.is-current{opacity:1;transform:none}
+.slide-text{display:flex;flex-direction:column;align-items:flex-start;gap:0;position:relative;z-index:2}
+.slide-index{font:11px 'Courier New',monospace;letter-spacing:.12em;color:var(--accent)}
+.slide-cat{font:10px 'Courier New',monospace;letter-spacing:.14em;color:var(--muted);margin-top:8px}
+.slide-title{font:400 clamp(40px,5.6vw,92px)/.95 Arial,Helvetica,sans-serif;letter-spacing:-.065em;margin:28px 0 0;overflow-wrap:anywhere}
+.slide-sub{font-size:15px;line-height:1.45;color:var(--muted);margin:22px 0 0;max-width:26em}
+.slide-meta{font:11px/1.6 'Courier New',monospace;margin:18px 0 0;max-width:34em}
+.slide-open{margin-top:34px;font:11px 'Courier New',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);
+  text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:4px}
+.slide-open:hover{color:var(--accent)}
+.slide-figure{display:block;position:relative;z-index:1;translate:calc(var(--px,0) * -18px) calc(var(--py,0) * -12px)}
+.slide-figure img,.slide-figure canvas{display:block;width:100%;aspect-ratio:4/3;max-height:72vh;object-fit:cover;background:#fff;
+  transform:scale(1.04);transition:transform 1.4s cubic-bezier(.2,.7,.1,1)}
+.project-slide.is-current .slide-figure img,.project-slide.is-current .slide-figure canvas{transform:none}
+.slide-figure.poster canvas{border:1px solid var(--line)}
+.slide-figure:after{content:'';position:absolute;left:-10px;top:-10px;width:9px;height:9px;border-left:1px solid var(--ink);border-top:1px solid var(--ink)}
+:root[data-theme=dark] .slide-figure img{filter:brightness(.92)}
+@media(max-width:760px){
+  .project-slide{grid-template-columns:1fr;align-content:center;gap:28px;padding:10vh 0 8vh}
+  .slide-figure{order:-1}
+  .slide-figure img,.slide-figure canvas{max-height:42vh}
+}
+@media(prefers-reduced-motion:reduce){html:has(body[data-view=pages]){scroll-snap-type:y proximity}.project-slide{transform:none;opacity:1}}

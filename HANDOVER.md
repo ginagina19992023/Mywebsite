@@ -2,6 +2,27 @@
 
 The next session starts in `D:\GitHub\Mywebsite`; the USB connection was unstable. This file is the full context. Delete it when you are done with it.
 
+
+## 0. Latest round (later on 2026-12-08)
+
+- **Pages, one project per screen**: in `botanical.js`, `makeSlide()` turns each project into an `<article class="project-slide">` of 100svh, inside `.slide-stack`.
+  - Scrolling: `html:has(body[data-view=pages]){scroll-snap-type:y mandatory}` plus `scroll-snap-stop:always`, so scrolling settles on one project at a time.
+  - Current slide: an IntersectionObserver (`slideWatch`, threshold .55) sets `.is-current`; other slides fade to .12 opacity and sit 48px lower, so the switch reads as continuous.
+  - Category intros (`.module-heading`) are chapter snap points.
+  - The other session's fixed lily and `--px/--py` parallax are kept (`.slide-figure` follows `--px`).
+  - Styles: the end of `botanical.css`, section "Pages: one project per screen". **The user wants to send another reference image for this.**
+- **Fingerprint cursor, real particles**: `fingerprint-points.js` holds about 3,900 points sampled from the ridges of a real fingertip (the violet finger in the Gallery collage: gallery-collage.svg, crop 725,55–850,245, 4× upscale, local-contrast ridge detection, 6px grid thinning).
+  - `fingerprint-cursor.js` tilts it −28° and narrows it to 0.86, like a right index finger, with the pad centred on the hotspot.
+  - Moving sheds particles from the ridges; a click leaves a print that fades.
+- **Game material**: from itch.io and the earlier site (virginiameng.mysxl.cn/game-design; the content renders client-side, so it was read through the browser).
+  - The Incompetent Hero: Vimeo 1097421955 plus itch images
+  - Rolling Through Mökki: Vimeo 1086215634, YouTube MUAaJTPIRTU, itch cover
+  - LIMBOOL: YouTube ZnRIxMh6udo
+  - Echo Within: Vimeo 1086024524
+  - Hosted videos use `{embed: url, src: poster, w, h, caption}` in `images`. The USB has no folder named 网页; it only holds `backup`.
+- **Covers**: 10 projects got a cleaner `works/<slug>/hero.jpg` (a single photo or render instead of a whole portfolio page), set explicitly as `cover`.
+  - Weakest remaining: Li River (a thin strip), Designing with Scarcity (a flowchart), Townhub and Green Belt (only ~520px wide). Better source images would help.
+
 ## 1. Current state
 
 Branch `feature/project-pages`, merged with `origin/main` (the other session's visual changes: galaxy scene, Pages parallax, fixed lily). Pushed to `origin/feature/project-pages` and `origin/main`; main deploys to GitHub Pages: https://ginagina19992023.github.io/Mywebsite/
