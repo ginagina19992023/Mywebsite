@@ -160,7 +160,7 @@ function paintAnnotations(ctx) {
   const small = w < 650;
   const cardWidth = small ? 92 : 133;
   const gap = small ? 53 : 58;
-  const edge = small ? 11 : Math.max(28, Math.min(w * .5 - 330, w * .2));
+  const edge = small ? 11 : Math.max(28, Math.min(w * .5 - 285, w * .25));
   const horizon = h - (small ? 62 : 58);
   annotationRails.forEach((rail, side) => {
     const stage = state.phase;
