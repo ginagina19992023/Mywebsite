@@ -194,26 +194,26 @@ const WorkImages = {
    {
     "src": "works/green-belt/01.jpg",
     "caption": "Concept: the tower grows from a green base of shifting terraces activated by public programmes.",
-    "w": 1409,
-    "h": 964
+    "w": 2400,
+    "h": 1634
    },
    {
     "src": "works/green-belt/02.jpg",
     "caption": "Facade, density and environmental diagrams.",
-    "w": 1372,
-    "h": 974
+    "w": 2400,
+    "h": 1601
    },
    {
     "src": "works/green-belt/03.jpg",
     "caption": "Sustainability studies and tower section.",
-    "w": 1421,
-    "h": 967
+    "w": 2400,
+    "h": 1608
    },
    {
     "src": "works/green-belt/04.jpg",
     "caption": "Environmental strategies and detail.",
-    "w": 1388,
-    "h": 956
+    "w": 2400,
+    "h": 1603
    }
   ]
  },

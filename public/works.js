@@ -105,7 +105,7 @@ const PortfolioWorks = [
       {h: 'Render', t: 'Birdview isometric and three interior views.'}],
     theme: {accent: '#d2452b', tint: '#f1efed'}},
 
-  {slug: 'green-belt', category: 'architecture', title: 'Green Belt',
+  {slug: 'green-belt', category: 'architecture', title: 'Green City Belt',
     subtitle: 'BIM sustainability study of a tower',
     year: '2023', role: 'Role and team being confirmed', context: 'BIM sustainability coursework', status: 'Archive in preparation',
     tools: ['BIM', 'Environmental diagrams'],
