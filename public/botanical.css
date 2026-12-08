@@ -295,8 +295,16 @@ body[data-view=gallery] .metal-card.turning{transform:rotateY(90deg)!important;t
 /* Covers are drawings: always show the whole sheet, never crop it. */
 .slide-figure img{aspect-ratio:auto;width:auto;max-width:100%;height:auto;object-fit:contain;background:none}
 
-/* Clear the fixed About window on the left (~0.5cm extra) */
-@media(min-width:761px){body[data-view=gallery] .collection-heading{padding-left:calc(10% + 20px)}body[data-view=gallery] #module-nav{margin-left:calc(10% + 20px)}}
+/* Gallery shares the Pages column: content from 22% to 7% (same edges as .module in Pages) */
+@media(min-width:851px){body[data-view=gallery] .collection-heading{padding-left:22%;padding-right:7%}body[data-view=gallery] #module-nav{margin:0 7% 0 22%}body[data-view=gallery] #tile-grid{margin-left:22%}}
 /* Flower shares the About card centre line (card: left 3.8%, 78px wide -> centre 3.8% + 39px) */
 @media(min-width:761px){#specimen-return{left:calc(3.8% + 39px - 72.5px)}}
 @media(min-width:761px) and (max-width:850px){#specimen-return{left:calc(3.8% + 39px - 52.5px)}}
+
+/* About card portrait as a dot matrix; the photo appears on hover */
+#about-card{opacity:.3}
+#about-card .ac-photo{position:relative}
+#about-card .ac-dots{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);pointer-events:none;transition:opacity .3s}
+#about-card img{opacity:0;transition:opacity .3s}
+#about-card:hover img,#about-card:focus-visible img{opacity:1}
+#about-card:hover .ac-dots,#about-card:focus-visible .ac-dots{opacity:0}

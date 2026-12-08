@@ -67,3 +67,11 @@
   .ab-index span,.ab-index i{display:none}
 }
 .ab-stage{overflow:clip}
+
+/* Living specimen: the flower from the home page, bottom right, links back to it */
+#about-flower{position:fixed;right:3.8%;bottom:4%;z-index:9;width:96px;display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font:9px 'Courier New',monospace;letter-spacing:.06em}
+#about-flower img{width:72px;height:auto;display:block;transform-origin:50% 100%;animation:about-flower-sway 6s ease-in-out infinite}
+#about-flower:hover img{animation-duration:2.4s}
+@keyframes about-flower-sway{0%,100%{rotate:-2deg}50%{rotate:2deg}}
+@media(max-width:760px){#about-flower{right:10px;bottom:12px;width:auto;font-size:7px;white-space:nowrap}#about-flower img{width:46px}body.about{padding-bottom:110px}}
+@media(prefers-reduced-motion:reduce){#about-flower img{animation:none}}
