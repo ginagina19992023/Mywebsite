@@ -601,6 +601,24 @@ document.addEventListener('portfolio-theme-change', () => {
 const servedSite = location.protocol !== 'file:' && !document.body.hasAttribute('data-standalone');
 if(servedSite)fetch('/api/site-data').then(r=>{if(!r.ok)throw Error('No project API');return r.json();}).then(data=>{if(!Array.isArray(data.projects)||!data.projects.length)return;data.projects.forEach(p=>{const text=String(p.category||'').toLowerCase(),d=disciplines.find(d=>text.includes(d.id))||disciplines[2];if(!d.works.some(w=>w.title===p.title))d.works.push({title:p.title,subtitle:p.category||'Published project'});const work=d.works.find(w=>w.title===p.title);work.url='/project/'+encodeURIComponent(p.slug);});build();}).catch(()=>{});
 let revision='';if(servedSite)setInterval(async()=>{try{const r=await fetch('revision.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const s=(await r.text()).trim();if(revision&&s!==revision)location.reload();revision=s;}catch{}},1800);
+// Pages depth: the pointer's offset from the centre eases into --px/--py; CSS moves each layer by its own amount.
+const parallax = {x: 0, y: 0, goalX: 0, goalY: 0, frame: 0};
+function easeParallax() {
+  parallax.frame = 0;
+  parallax.x += (parallax.goalX - parallax.x) * .075;
+  parallax.y += (parallax.goalY - parallax.y) * .075;
+  if (Math.abs(parallax.goalX - parallax.x) < .002 && Math.abs(parallax.goalY - parallax.y) < .002) {
+    parallax.x = parallax.goalX; parallax.y = parallax.goalY;
+  } else parallax.frame = requestAnimationFrame(easeParallax);
+  document.body.style.setProperty('--px', parallax.x.toFixed(4));
+  document.body.style.setProperty('--py', parallax.y.toFixed(4));
+}
+addEventListener('pointermove', event => {
+  if (event.pointerType === 'touch' || reduced.matches || state.view !== 'pages') return;
+  parallax.goalX = event.clientX / innerWidth * 2 - 1;
+  parallax.goalY = event.clientY / innerHeight * 2 - 1;
+  if (!parallax.frame) parallax.frame = requestAnimationFrame(easeParallax);
+}, {passive: true});
 // Filter bar folds into a turning point-cloud seed when the reader scrolls past it.
 const navSeed = $('#nav-seed');
 const seedCanvas = navSeed.querySelector('canvas');
