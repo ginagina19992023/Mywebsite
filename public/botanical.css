@@ -19,3 +19,15 @@ body[data-view=pages] .specimen-card .card-label:after{content:'';position:absol
 body[data-view=pages] .specimen-card:hover{transform:translateY(-3px);box-shadow:none}
 body[data-view=pages] .collection-note{margin-top:45px;font-size:10px;max-width:450px}
 @media(max-width:560px){body[data-view=pages] .module{padding:55px 8% 60px 19%;min-height:105svh}.module-study{left:5%;top:15%;width:65%;height:44%}.module-statement{font-size:36px;margin:140px 0 60px 15%}body[data-view=pages] .specimen-grid{display:block}body[data-view=pages] .specimen-card{width:80%;margin:25px 0 0 15%}body[data-view=pages] .specimen-card:nth-child(even){margin:40px 0 0 15%}body[data-view=pages] .specimen-card canvas{height:100px;width:130px}}
+
+/* A single collage sliced into nine project entry points. */
+body[data-view=gallery] #tile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0;margin:45px 7% 90px 19%;perspective:1400px;border-left:1px solid #343d3e66;border-top:1px solid #343d3e66}
+body[data-view=gallery] .metal-card{aspect-ratio:1;min-height:0;padding:0;border:0;border-right:1px solid #343d3e66;border-bottom:1px solid #343d3e66;border-radius:0;box-shadow:none;background-image:url('gallery-collage.svg');background-size:300% 300%;background-position:var(--bx) var(--by);animation:none;translate:none;position:relative;transition:transform .45s,filter .3s;transform:rotateY(0deg);transform-origin:center;backface-visibility:hidden;isolation:isolate}
+body[data-view=gallery] .metal-card:before{content:none}
+body[data-view=gallery] .metal-card canvas,body[data-view=gallery] .metal-card>p{display:none}
+body[data-view=gallery] .metal-card .card-label{position:absolute;left:10px;right:10px;bottom:10px;border:0;padding:10px;background:#ffffffec;opacity:0;transition:opacity .2s;display:block;text-align:left}
+body[data-view=gallery] .metal-card h3{font-size:16px;margin:0 0 5px}
+body[data-view=gallery] .metal-card:hover,body[data-view=gallery] .metal-card:focus-visible{transform:translateZ(12px);box-shadow:0 10px 30px #0002;z-index:2;filter:saturate(1.08)}
+body[data-view=gallery] .metal-card:hover .card-label,body[data-view=gallery] .metal-card:focus-visible .card-label{opacity:1}
+body[data-view=gallery] .metal-card.flipped{transform:rotateY(85deg);filter:brightness(1.2)}
+@media(max-width:560px){body[data-view=gallery] #tile-grid{margin:30px 5% 70px 17%;grid-template-columns:repeat(3,minmax(0,1fr))}body[data-view=gallery] .metal-card h3{font-size:10px}body[data-view=gallery] .metal-card .card-label{left:3px;right:3px;bottom:3px;padding:4px}.cycle{display:none!important}}
