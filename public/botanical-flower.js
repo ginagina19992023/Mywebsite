@@ -170,8 +170,8 @@ const BotanicalFlower = (() => {
         const leafLift = part === 1 ? Math.min(1, Math.hypot(x, z) / .56) : 0;
         const tip = part === 2 ? Math.min(1, Math.hypot(x, z - throatZ)) : 0;
         const bend = height * height * stage.breeze;
-        x += bend * (stage.sway * .060 + stage.gust * .024);
-        z += bend * (stage.crosswind * .048);
+        x += bend * (stage.sway * .085 + stage.gust * .03);
+        z += bend * (stage.crosswind * .065);
         if (leafLift || tip) {
           const flutter = Math.sin(stage.breezeTime * 2.5 + y * 5.4 + x * 2.8 + z * 4) * stage.breeze;
           y += flutter * (leafLift * .029 + tip * .011);
@@ -311,7 +311,7 @@ const BotanicalFlower = (() => {
     stage.sway = Math.sin(stage.breezeTime * 1.02);
     stage.crosswind = Math.sin(stage.breezeTime * .71 + .88);
     stage.gust = Math.sin(stage.breezeTime * 1.83 + .44);
-    stage.breathe = stage.breeze * .022 * Math.sin(stage.breezeTime * 1.25);
+    stage.breathe = stage.breeze * .034 * Math.sin(stage.breezeTime * 1.15);
     const petalFade = 1 - smooth(6.45, 7.05, phase);
     const heartFade = 1 - smooth(6.32, 6.62, phase);
     const heartEmergence = smooth(.34, .86, stage.open);

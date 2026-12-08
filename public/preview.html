@@ -6526,8 +6526,8 @@ const BotanicalFlower = (() => {
         const leafLift = part === 1 ? Math.min(1, Math.hypot(x, z) / .56) : 0;
         const tip = part === 2 ? Math.min(1, Math.hypot(x, z - throatZ)) : 0;
         const bend = height * height * stage.breeze;
-        x += bend * (stage.sway * .060 + stage.gust * .024);
-        z += bend * (stage.crosswind * .048);
+        x += bend * (stage.sway * .085 + stage.gust * .03);
+        z += bend * (stage.crosswind * .065);
         if (leafLift || tip) {
           const flutter = Math.sin(stage.breezeTime * 2.5 + y * 5.4 + x * 2.8 + z * 4) * stage.breeze;
           y += flutter * (leafLift * .029 + tip * .011);
@@ -6667,7 +6667,7 @@ const BotanicalFlower = (() => {
     stage.sway = Math.sin(stage.breezeTime * 1.02);
     stage.crosswind = Math.sin(stage.breezeTime * .71 + .88);
     stage.gust = Math.sin(stage.breezeTime * 1.83 + .44);
-    stage.breathe = stage.breeze * .022 * Math.sin(stage.breezeTime * 1.25);
+    stage.breathe = stage.breeze * .034 * Math.sin(stage.breezeTime * 1.15);
     const petalFade = 1 - smooth(6.45, 7.05, phase);
     const heartFade = 1 - smooth(6.32, 6.62, phase);
     const heartEmergence = smooth(.34, .86, stage.open);
@@ -10815,10 +10815,9 @@ function requestDraw() {
 
 function resetIdle() {
   clearTimeout(idleTimer);
-  idleAfter = performance.now() + 1100;
-  if (!reduced.matches && !gesture && state.view === 'flower' && !document.hidden &&
-      state.phase > .6 && state.phase < 6.4) {
-    idleTimer = setTimeout(requestDraw, 1100);
+  idleAfter = performance.now() + 900;
+  if (!reduced.matches && !gesture && state.view === 'flower' && !document.hidden) {
+    idleTimer = setTimeout(requestDraw, 900);
   }
 }
 
@@ -10837,11 +10836,12 @@ function tick(time) {
   cursor.x = blend(cursor.x, cursor.nextX, .025);
   cursor.y = blend(cursor.y, cursor.nextY, .025);
   const idle = !reduced.matches && !gesture && !document.hidden && state.view === 'flower' &&
-    state.phase > .6 && state.phase < 6.4 && time >= idleAfter;
-  breeze = reduced.matches || gesture ? 0 : blend(breeze, idle ? 1 : 0, .0035);
+    time >= idleAfter;
+  breeze = reduced.matches ? 0 : gesture ? blend(breeze, 0, .02) : blend(breeze, idle ? 1 : 0, .0022);
   if (breeze > 0) breezeTime += elapsed / 1000;
-  // At rest the flower breathes and turns a little on its own, then settles back when dragged.
-  idleYaw = breeze * .17 * Math.sin(breezeTime * .31);
+  // At rest the flower turns slowly on its own (about one turn a minute) while it breathes in a light breeze.
+  // Dragging stops the turn at once; the angle it reached is kept, so nothing jumps.
+  idleYaw = (idleYaw + elapsed * breeze * Math.PI * 2 / 70000) % (Math.PI * 2);
   if (!idle || time - lastPaint > 29) {
     draw();
     lastPaint = time;
@@ -10885,7 +10885,6 @@ function showHotspot(button) {
 }
 
 addEventListener('resize', resize);
-addEventListener('pointermove', resetIdle, {passive: true});
 document.addEventListener('visibilitychange', () => { resetIdle(); requestDraw(); });
 reduced.addEventListener('change', () => { resetIdle(); requestDraw(); });
 resize();

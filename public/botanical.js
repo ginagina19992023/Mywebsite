@@ -262,10 +262,9 @@ function requestDraw() {
 
 function resetIdle() {
   clearTimeout(idleTimer);
-  idleAfter = performance.now() + 1100;
-  if (!reduced.matches && !gesture && state.view === 'flower' && !document.hidden &&
-      state.phase > .6 && state.phase < 6.4) {
-    idleTimer = setTimeout(requestDraw, 1100);
+  idleAfter = performance.now() + 900;
+  if (!reduced.matches && !gesture && state.view === 'flower' && !document.hidden) {
+    idleTimer = setTimeout(requestDraw, 900);
   }
 }
 
@@ -284,11 +283,12 @@ function tick(time) {
   cursor.x = blend(cursor.x, cursor.nextX, .025);
   cursor.y = blend(cursor.y, cursor.nextY, .025);
   const idle = !reduced.matches && !gesture && !document.hidden && state.view === 'flower' &&
-    state.phase > .6 && state.phase < 6.4 && time >= idleAfter;
-  breeze = reduced.matches || gesture ? 0 : blend(breeze, idle ? 1 : 0, .0035);
+    time >= idleAfter;
+  breeze = reduced.matches ? 0 : gesture ? blend(breeze, 0, .02) : blend(breeze, idle ? 1 : 0, .0022);
   if (breeze > 0) breezeTime += elapsed / 1000;
-  // At rest the flower breathes and turns a little on its own, then settles back when dragged.
-  idleYaw = breeze * .17 * Math.sin(breezeTime * .31);
+  // At rest the flower turns slowly on its own (about one turn a minute) while it breathes in a light breeze.
+  // Dragging stops the turn at once; the angle it reached is kept, so nothing jumps.
+  idleYaw = (idleYaw + elapsed * breeze * Math.PI * 2 / 70000) % (Math.PI * 2);
   if (!idle || time - lastPaint > 29) {
     draw();
     lastPaint = time;
@@ -332,7 +332,6 @@ function showHotspot(button) {
 }
 
 addEventListener('resize', resize);
-addEventListener('pointermove', resetIdle, {passive: true});
 document.addEventListener('visibilitychange', () => { resetIdle(); requestDraw(); });
 reduced.addEventListener('change', () => { resetIdle(); requestDraw(); });
 resize();
