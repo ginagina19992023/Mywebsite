@@ -66,3 +66,4 @@
   .ab-index a{grid-template-columns:34px 1fr}
   .ab-index span,.ab-index i{display:none}
 }
+.ab-stage{overflow:clip}

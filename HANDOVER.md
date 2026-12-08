@@ -57,7 +57,7 @@ Done:
    - On the project page the small image in the pair is the **last** figure (`pick = figures.length - 1`).
 2. Interaction projects (SkiSole, Gesture Gloves, Compadre) show "Case study being assembled" on Pages cards. That card text now uses `status`; check these three on the Pages view.
 3. Old `public/works/dual-arm-robotic-bartender/01–06.jpg` (from the portfolio) are no longer referenced. They can be deleted.
-4. Not yet checked on a phone width (<900px) or in dark mode for every page: the about callouts, the video wall, and the 5×5 gallery on mobile.
+4. Phone width (390px) and dark mode were checked by DOM measurement for every page (index #pages / #gallery, about, all 22 project pages): no horizontal overflow, no broken images, dark colours applied. Fixed: the about ghost statement overflowed (`.ab-stage{overflow:clip}`). Not checked visually: the USB (E:) is full, so screenshots could not be saved.
 
 ## 3. How to run and check
 
@@ -91,6 +91,8 @@ with PyMuPDF (`page.get_pixmap(dpi=…)`). The script writes `public/works/<slug
 - `07_求职信\Cover_Letter_…docx/pdf`: fill the `[PLACEHOLDER]` items: start date and duration, enrolment status, German level.
 - `02_作品集\Suyang_Meng_Portfolio_Tesla_Facility_Layout.pdf`: layout and plan projects first. Divider pages still carry the old numbers.
 - `00_待你确认清单.md`: the open questions.
+
+The detailed preparation plan (in Chinese, all aspects): `D:\Document\求职_Tesla柏林设施布局实习\准备计划_详细版.md`.
 
 ### Preparation plan (short term)
 
