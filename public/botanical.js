@@ -422,7 +422,7 @@ function setView(view, part) {
     if (state.view === 'pages') $('#module-' + part)?.scrollIntoView({behavior: reduced.matches ? 'instant' : 'smooth'});
   }, reduced.matches ? 0 : 700);
 }
-$('#view-switch').addEventListener('click',()=>setView(state.view==='flower'?'pages':state.view==='pages'?'gallery':'pages'));$('#home').addEventListener('click',()=>setView('flower'));$('#specimen-return').addEventListener('click',()=>setView('flower'));document.querySelectorAll('[data-part]').forEach(b=>b.addEventListener('click',()=>setView('pages',b.dataset.part)));word('Pages');
+$('#view-switch').addEventListener('click',()=>setView(state.view==='flower'?'pages':state.view==='pages'?'gallery':'pages'));$('#specimen-return').addEventListener('click',()=>setView('flower'));document.querySelectorAll('[data-part]').forEach(b=>b.addEventListener('click',()=>setView('pages',b.dataset.part)));word('Pages');
 for (const button of hotspots) {
   button.addEventListener('pointerenter', () => showHotspot(button));
   button.addEventListener('pointerleave', () => showHotspot());
@@ -437,31 +437,7 @@ function thumb(canvas, index) {
   canvas.height = 420;
   cloud.paint(ctx, {yaw: 3.15 + index * .14, phase: cloud.bloomPhase, flat: .92, x: 320, y: 206, scale: 120, step: 5, dark: PortfolioTheme.dark});
 }
-function details(work, discipline) {
-  $('#detail-type').textContent = discipline.name + ' / ' + work.subtitle;
-  $('#detail-title').textContent = work.title;
-  const body = $('#detail-body');
-  body.replaceChildren();
-  const add = (tag, text, className) => {
-    const element = document.createElement(tag);
-    if (text) element.textContent = text;
-    if (className) element.className = className;
-    body.append(element);
-    return element;
-  };
-  const facts = [work.year, work.role].filter(Boolean).join(' / ');
-  if (facts) add('p', facts, 'detail-facts');
-  const paragraphs = [].concat(work.summary || []).filter(Boolean);
-  if (paragraphs.length) paragraphs.forEach(text => add('p', text));
-  else add('p', 'This project is part of my archive. Original images, a clear description of my contribution, and process documentation are being collected.');
-  const pictures = [work.cover, ...(work.images || [])].filter(Boolean);
-  pictures.forEach(src => { const image = add('img'); image.src = src; image.alt = work.title; image.loading = 'lazy'; });
-  const href = work.link || work.url;
-  if (href) { const link = add('a', 'Open the project page'); link.href = href; if (work.link) { link.target = '_blank'; link.rel = 'noopener'; } }
-  if (!pictures.length) add('p', 'The botanical image is a navigation study, not an image of this project.');
-  $('#detail').showModal();
-}
-$('#close-detail').addEventListener('click',()=>$('#detail').close());$('#detail').addEventListener('close',()=>document.querySelectorAll('.flipped').forEach(b=>b.classList.remove('flipped')));$('#detail').addEventListener('click',e=>{if(e.target===$('#detail')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
+function openWork(work) { location.href = 'work.html?w=' + encodeURIComponent(work.slug || work.title); }
 function filter(){
   document.querySelectorAll('#module-nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===state.selected)));
   document.querySelectorAll('.module').forEach(el=>el.hidden=state.selected!=='all'&&el.dataset.category!==state.selected);
@@ -477,6 +453,9 @@ function filter(){
 }
 function build(){const nav=$('#module-nav');nav.replaceChildren();for(const [id,name] of [['all','All'],...disciplines.map(d=>[d.id,d.name])]){const b=document.createElement('button');b.dataset.filter=id;b.textContent=name;b.setAttribute('aria-pressed',String(id===state.selected));b.addEventListener('click',()=>{state.selected=id;filter();setNavOpen(false);});nav.append(b);}
 $('#modules').replaceChildren();$('#tile-grid').replaceChildren();thumbnails.clear();let idx=0;
+// The hand collage is cut into side x side cells: the smallest square (at least 3 x 3) that holds every project.
+const total=disciplines.reduce((n,d)=>n+d.works.length,0),side=Math.max(3,Math.ceil(Math.sqrt(total)));
+$('#tile-grid').style.setProperty('--n',side);
 disciplines.forEach(d=>{const section=document.createElement('section');section.id='module-'+d.id;section.dataset.category=d.id;section.className='module';const heading=document.createElement('div');heading.className='module-heading';const title=document.createElement('h2');title.textContent=d.name;const label=document.createElement('span');label.textContent=d.part.toUpperCase()+' / '+d.name.toUpperCase();heading.append(title,label);section.append(heading);
 const order=disciplines.indexOf(d)+1;
 const meta=document.createElement('div');meta.className='module-meta';
@@ -493,13 +472,13 @@ d.works.forEach(work => {
     card.className = gallery ? 'metal-card' : 'specimen-card';
     card.dataset.category = d.id;
     if (gallery) {
-      card.style.setProperty('--bx', (index % 3) * 50 + '%');
-      card.style.setProperty('--by', (Math.floor(index / 3) % 3) * 50 + '%');
-      GalleryHand.bind(card, index);
+      card.style.setProperty('--bx', (index % side) / (side - 1) * 100 + '%');
+      card.style.setProperty('--by', Math.floor(index / side) / (side - 1) * 100 + '%');
+      GalleryHand.bind(card, index, side);
       const code = document.createElement('span');
       code.className = 'cell-code';
       code.setAttribute('aria-hidden', 'true');
-      code.textContent = 'ABC'[index % 3] + (Math.floor(index / 3) + 1) + ' / ' + d.name.slice(0, 4).toUpperCase();
+      code.textContent = String.fromCharCode(65 + index % side) + (Math.floor(index / side) + 1) + ' / ' + d.name.slice(0, 4).toUpperCase();
       card.append(code);
       const cover = document.createElement('span');
       cover.className = 'project-cover';
@@ -540,7 +519,7 @@ d.works.forEach(work => {
     card.append(label);
     if (!gallery) {
       const note = document.createElement('p');
-      note.textContent = 'Case study being assembled';
+      note.textContent = /preparation/i.test(work.status || '') ? 'Case study being assembled' : [work.year, work.status].filter(Boolean).join(' / ');
       const pin = document.createElement('span');
       pin.className = 'pin';
       card.append(note, pin);
@@ -548,13 +527,15 @@ d.works.forEach(work => {
     card.addEventListener('click', () => {
       if (gallery && !reduced.matches) {
         card.classList.add('flipped');
-        setTimeout(() => details(work, d), 240);
-      } else details(work, d);
+        setTimeout(() => openWork(work), 240);
+      } else openWork(work);
     });
     (gallery ? $('#tile-grid') : grid).append(card);
   }
 });
-const note=document.createElement('p');note.className='collection-note';note.textContent=d.note+' Original project material is being gathered. Botanical plates are navigation illustrations.';section.append(grid,note);$('#modules').append(section);});filter();}
+const note=document.createElement('p');note.className='collection-note';note.textContent=d.note;section.append(grid,note);$('#modules').append(section);});
+for(let k=total;k<side*side;k++){const blank=document.createElement('div');blank.className='metal-card blank';blank.dataset.category='';blank.setAttribute('aria-hidden','true');blank.style.setProperty('--bx',(k%side)/(side-1)*100+'%');blank.style.setProperty('--by',Math.floor(k/side)/(side-1)*100+'%');GalleryHand.bind(blank,k,side);const bc=document.createElement('span');bc.className='cell-code';bc.setAttribute('aria-hidden','true');bc.textContent=String.fromCharCode(65+k%side)+(Math.floor(k/side)+1)+' / OPEN';blank.append(bc);$('#tile-grid').append(blank);}
+filter();}
 build();
 document.addEventListener('portfolio-theme-change', () => {
   word($('#view-word').textContent);
@@ -606,3 +587,6 @@ document.addEventListener('portfolio-theme-change', paintSeed);
 addEventListener('pagehide',()=>{cancelAnimationFrame(frame);clearTimeout(idleTimer);frame=0;});
 addEventListener('pageshow',()=>{resetIdle();requestDraw();});
 })();
+// Deep links: index.html#gallery and index.html#pages open those views (used by the Back links on project pages).
+function openFromHash(){if(location.hash==='#gallery')setView('gallery');else if(location.hash==='#pages')setView('pages');}
+if(document.readyState==='complete')setTimeout(openFromHash,0);else addEventListener('load',()=>setTimeout(openFromHash,0));addEventListener('hashchange',openFromHash);

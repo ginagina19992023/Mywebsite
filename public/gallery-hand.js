@@ -1,12 +1,13 @@
 'use strict';
 
 const GalleryHand = (() => {
-  let tiles;
-  function load() {
+  const cache = {};
+  function load(side) {
+    if (cache[side]) return cache[side];
     const bytes = Uint8Array.from(atob(handSurface), character => character.charCodeAt(0));
     const mesh = new DataView(bytes.buffer);
     const all = [];
-    const groups = Array.from({length: 9}, () => []);
+    const groups = Array.from({length: side * side}, () => []);
     for (let offset = 0; offset < bytes.length; offset += 9) {
       const u = mesh.getInt16(offset, true) / 28000;
       const v = mesh.getInt16(offset + 2, true) / 28000;
@@ -18,16 +19,18 @@ const GalleryHand = (() => {
       const darkInk = color.map(channel => Math.round(channel * .53 + 102));
       const point = {u, v, depth, lightInk: `rgb(${lightInk.join(',')})`, darkInk: `rgb(${darkInk.join(',')})`, grain, edge};
       all.push(point);
-      const tile = Math.min(2, Math.floor(v * 3)) * 3 + Math.min(2, Math.floor(u * 3));
+      const tile = Math.min(side - 1, Math.floor(v * side)) * side + Math.min(side - 1, Math.floor(u * side));
       groups[tile].push(point);
     }
-    return groups.map((points, index) => {
-      if (points.length >= 1100) return points;
-      const x = (index % 3 + .5) / 3;
-      const y = (Math.floor(index / 3) + .5) / 3;
+    const enough = Math.round(1100 * 9 / (side * side));
+    return cache[side] = groups.map((points, index) => {
+      if (points.length >= enough) return points;
+      const x = (index % side + .5) / side;
+      const y = (Math.floor(index / side) + .5) / side;
+      const half = 1 / (2 * side);
       const near = all.filter(point => {
-        const distance = Math.hypot(Math.max(0, Math.abs(point.u - x) - 1/6), Math.max(0, Math.abs(point.v - y) - 1/6));
-        return distance > 0 && distance < .095 && point.edge < .46;
+        const distance = Math.hypot(Math.max(0, Math.abs(point.u - x) - half), Math.max(0, Math.abs(point.v - y) - half));
+        return distance > 0 && distance < .095 * 3 / side && point.edge < .46;
       });
       return points.concat(near);
     });
@@ -37,7 +40,7 @@ const GalleryHand = (() => {
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const padding = .20;
 
-  function bind(card, index) {
+  function bind(card, index, grid = 3) {
     const canvas = document.createElement('canvas');
     const art = document.createElement('span');
     art.className = 'collage-art';
@@ -48,12 +51,11 @@ const GalleryHand = (() => {
     let ctx;
     let spread = 0, frame = 0, last = 0;
     let hover = false, focus = false, mouseX = .5, mouseY = .5;
-    index %= 9;
-    const centerX = (index % 3 + .5) / 3;
-    const centerY = (Math.floor(index / 3) + .5) / 3;
+    const centerX = (index % grid + .5) / grid;
+    const centerY = (Math.floor(index / grid) + .5) / grid;
 
     function paint(size) {
-      if (!tiles) tiles = load();
+      const tiles = load(grid);
       if (!ctx) ctx = canvas.getContext('2d');
       const dpr = Math.min(devicePixelRatio || 1, 2);
       const side = size * (1 + padding * 2);
@@ -70,8 +72,8 @@ const GalleryHand = (() => {
       const mobileStep = size < 115 ? 2 : 1;
       for (let i = 0; i < points.length; i += mobileStep) {
         const {u, v, depth, lightInk, darkInk, grain, edge} = points[i];
-        let x = (u - centerX) * 3;
-        let y = (v - centerY) * 3;
+        let x = (u - centerX) * grid;
+        let y = (v - centerY) * grid;
         const outside = Math.abs(x) > .501 || Math.abs(y) > .501;
         if (outside) {
           if (spread < .28) continue;
@@ -81,7 +83,7 @@ const GalleryHand = (() => {
         const scatter = reduced.matches ? 0 : spread ** 1.45 * grain ** 3;
         x += scatter * (x * .42 + (edge - .5) * .40);
         y += scatter * (y * .36 + (.50 - grain) * .33);
-        const z = depth * 3 + scatter * (.3 + edge * .55);
+        const z = depth * grid + scatter * (.3 + edge * .55);
         const horizontal = x * ca + z * sa;
         const back = z * ca - x * sa;
         const vertical = y * cp - back * sp;
