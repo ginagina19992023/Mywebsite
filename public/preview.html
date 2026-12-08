@@ -10700,7 +10700,7 @@ function resize() {
 }
 
 // Scatter-and-rebuild transition: every point leaves its form, drifts as loose dust and settles into the next one.
-function paintWorld(ctx, from, to, progress, ink, cos, sin, weight) {
+function paintWorld(ctx, from, to, progress, ink, cos, sin, weight, tilt = null) {
   const step = w < 560 ? 3 : 1;
   const radius = Math.min(145, Math.max(83, h * .17));
   const radiusSquared = radius * radius;
@@ -10712,10 +10712,10 @@ function paintWorld(ctx, from, to, progress, ink, cos, sin, weight) {
   const centre = w * .5, unit = Math.min(w, h);
   for (let k = 0; k < from.tone.length; k += step) {
     const o = k * 3;
-    let x = A[o], y = A[o + 1], z = A[o + 2], tone = from.tone[k], spark = from.spark[k];
+    let x = A[o], y = A[o + 1], z = A[o + 2], tone = from.tone[k], spark = from.spark[k], local = 0;
     if (B && progress > 0) {
       const grain = ((k * 2654435761) >>> 0) / 4294967296;
-      const local = cloud.smooth(grain * .38, grain * .38 + .62, progress);
+      local = cloud.smooth(grain * .38, grain * .38 + .62, progress);
       spark = cloud.mix(spark, to.spark[k], local);
       const loose = Math.sin(local * Math.PI);
       const n1 = ((k * 40503) % 997) / 997 - .5, n2 = ((k * 9301) % 991) / 991 - .5, n3 = ((k * 7907) % 983) / 983 - .5;
@@ -10723,6 +10723,18 @@ function paintWorld(ctx, from, to, progress, ink, cos, sin, weight) {
       y = cloud.mix(y, B[o + 1], local) + loose * (.55 + n2 * 1.1);
       z = cloud.mix(z, B[o + 2], local) + loose * n3 * 1.5;
       tone = cloud.mix(tone, to.tone[k], local) * (1 - loose * .45);
+    }
+    // Galaxy camera: the disk is first seen from above and swings down to lie flat as the drag continues.
+    if (tilt) {
+      const disk = (tilt.from && A[o + 1] < -1.3 ? 1 - local : 0) + (tilt.to && B[o + 1] < -1.3 ? local : 0);
+      const amount = disk * tilt.amount;
+      if (amount > 0) {
+        const angle = amount * 1.22, c = Math.cos(angle), s = Math.sin(angle);
+        const dy = y - tilt.cy, dz = z - tilt.cz;
+        y = tilt.cy + dy * c - dz * s * 1.18 + amount * 1.5;
+        z = tilt.cz + dy * s + dz * c;
+        x *= 1 - amount * .12;
+      }
     }
     // Twinkling stars: each flickers on its own rhythm, flaring briefly then fading.
     let flare = false;
@@ -10791,7 +10803,10 @@ function drawWorld(ctx, yaw) {
   const angle = Math.sin(yaw) * .15;
   const colors = PortfolioTheme.dark ? nightWorlds : daylightWorlds;
   const ink = colors[index].map((channel, i) => Math.round(cloud.mix(channel, colors[next][i], progress)));
-  paintWorld(ctx, worlds[index], worlds[next], progress, ink, Math.cos(angle), Math.sin(angle), weight);
+  const galaxy = sceneNames.indexOf('Galaxy');
+  const tilt = index === galaxy || next === galaxy ? {from: index === galaxy, to: next === galaxy, cy: -2.6, cz: -5.2,
+    amount: index === galaxy ? 1 - cloud.smooth(.04, .6, stage) : 1} : null;
+  paintWorld(ctx, worlds[index], worlds[next], progress, ink, Math.cos(angle), Math.sin(angle), weight, tilt);
   if (state.view === 'flower') {
     const label = sceneNames[progress > .5 ? next : index];
     if (sceneName.textContent !== label) sceneName.textContent = label;
