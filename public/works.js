@@ -216,10 +216,12 @@ const PortfolioWorks = [
 
   {slug: 'skisole', category: 'interaction', title: 'SkiSole',
     subtitle: 'Pressure-sensing socks for ski posture analysis',
-    year: '2025', role: 'Sensor design and model optimisation', context: 'Aalto University', status: 'Archive in preparation',
+    year: '2025', role: 'Sensor design and model optimisation', context: 'Aalto University', status: 'Complete (prototype)',
     tools: ['EeonTex', 'Arduino MKR1010', 'scikit-learn', 'JupyterLab', 'SolidWorks'],
     summary: ['Laminated piezoresistive sensors made from EeonTex fabric sit in a sock to classify skiing posture across five actions. A multilayer perceptron was optimised in scikit-learn and reached 98.3% training accuracy and an F1-score of 83% in real-world testing.'],
-    contribution: ['Designed the laminated sensors and optimised the classifier. Photographs and process documentation are being collected.'],
+    contribution: ['Designed the laminated sensors, iterated the sensor placement three times and optimised the classifier; the real-time dashboard shows the detected posture and live foot pressure.'],
+    cover: 'works/skisole/cover.jpg',
+    images: [{src: 'works/skisole/01.jpg', caption: 'Sensor activation per posture'}, {src: 'works/skisole/02.jpg', caption: 'Sensor placement, three iterations'}],
     highlights: [{n: '5', label: 'skiing actions classified'}, {n: '98.3 %', label: 'training accuracy'}, {n: '83 %', label: 'F1-score in real-world testing'}],
     process: [], theme: {accent: '#2a8fb0', tint: '#e5f3f8'}},
 
@@ -319,6 +321,8 @@ const PortfolioWorks = [
     tools: ['Unity', 'LLM pipelines', 'NPC state systems'],
     summary: ['An AI-native learning game that joins LLM-driven agents with systemic gameplay loops. I designed agent interaction frameworks (memory structures, dialogue states, task states, behavioural transitions), built Unity prototypes connecting LLM pipelines and NPC states with quest logic, and wrote the architecture notes that align remote research, design and development.'],
     contribution: ['Agent interaction frameworks, Unity prototypes, generative quest logic and adaptive narrative branching.'],
+    cover: 'works/yunmengshan-academy/cover.jpg',
+    images: [{src: 'works/yunmengshan-academy/01.jpg', caption: 'Layered NPC feedback system'}],
     highlights: [], process: [],
     links: [{label: 'Game page', url: 'https://space.playkit.ai/games/yunmengshanacademy'}],
     theme: {accent: '#2d7d6f', tint: '#e6f2ef'}},
