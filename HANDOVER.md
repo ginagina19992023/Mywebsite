@@ -21,7 +21,7 @@ The next session starts in `D:\GitHub\Mywebsite`; the USB connection was unstabl
   - Echo Within: Vimeo 1086024524
   - Hosted videos use `{embed: url, src: poster, w, h, caption}` in `images`. The USB has no folder named 网页; it only holds `backup`.
 - **Covers**: 10 projects got a cleaner `works/<slug>/hero.jpg` (a single photo or render instead of a whole portfolio page), set explicitly as `cover`.
-  - Weakest remaining: Li River (a thin strip), Designing with Scarcity (a flowchart), Townhub and Green Belt (only ~520px wide). Better source images would help.
+  - Townhub, Green Belt and Li River heroes were re-rendered from the source PDFs (Architecture 2026 p12 / p43, VOGT p58) at 1600px and trimmed. Still weak: Li River (a strip by nature) and Designing with Scarcity (only diagrams exist). Better source images from the user would help.
 
 ## 1. Current state
 
