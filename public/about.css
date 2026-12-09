@@ -148,3 +148,5 @@
 .ab-map figcaption{transform:translate(-50%,calc(-100% - 44px))}
 @keyframes ab-float{0%,100%{translate:0 0}50%{translate:0 -3px}}
 @media(prefers-reduced-motion:reduce){.ab-map .ab-pin{animation:none}}
+/* back to the first position: under the note, left edges aligned */
+.ab-map{margin:0 0 2vh clamp(30px,7vw,120px)}@media(max-width:900px){.ab-map{margin:0}}
