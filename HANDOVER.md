@@ -1,63 +1,38 @@
-# HANDOVER: Mywebsite (2026-12-09)
+# HANDOVER: Mywebsite (updated 2026-12-09, after the cloud session)
 
 The next session starts in `D:\GitHub\Mywebsite`. The user wants replies in **Chinese**. This file is the full context; delete it when done.
 
-Live: https://ginagina19992023.github.io/Mywebsite/. Last deployed commit: `7aeb2f6` (deploy succeeded). The working tree is clean, so everything below "Done" is live.
+Live: https://ginagina19992023.github.io/Mywebsite/. `main` and `feature/project-pages` are identical and deployed (last site change `ede45e2`). **Pull first**: a cloud session pushed many commits after the old local copy.
 
 ## 0. Open tasks, in order
 
-### 0.1 Interactive VR Loop: replace the old flowcharts (started, nothing changed yet)
+### 0.1 New external drive: portfolio material (main task, DO NOT deploy)
+The user plugged in a new hard drive. Read it, pick what is useful for the portfolio/site (renders, project images, videos, PDFs, project texts), copy it into this repo (`public/works/<slug>/`, jpg ≤2400 px, q90), and try adding it: new entries or extra figures in `public/works.js` with real w/h and short English captions.
+- Commit only on `feature/project-pages`; **do not merge to `main` and do not push to `main`** (that deploys). Show screenshots first.
+- Respect 2.4 (never touch list). Look before copying; skip private/admin material.
+- Report what was found, what was added, and what was skipped.
 
-The user said the 4 flowcharts now on the page are old: `flow-loop`, `flow-material`, `flow-space`, `flow-compare` in `public/works/interactive-vr-loop/`. Use the new figures from the claude.ai doc "Focus Work — One Page":
-- slug `a3de4ade-09ba-4da9-8309-af876493d13e`
-- link https://claude.ai/artifact/MEe5XzzjeMfTYB7aRmff5F
+### 0.2 Still waiting on the user
+- **Green City Belt hero** (`works/green-belt/hero.jpg`, 1591×1166, upscaled) is blurry; the user is looking for the original render. Check the new drive for it.
+- **Quest XR videos** (`com.oculus.browser-2026111x-*.mp4`, ~150 MB each, under `D:/Doc_Castle/04_Exchange/04_研究/毕设_Aalto硕士论文/presentation_2026-11-10/quest_videos/`) are Git LFS pointers locally. The page uses 4K stills instead. Check the new drive for the real files.
 
-Fetch each with `mcp__claude-artifacts__read_asset(slug, id, max_bytes=4194304)`. The tool saves a png under the scratchpad (`.../scratchpad/artifact-files/<slug>/<id>.png`); that folder may be gone after a restart, so fetch again.
+### 0.3 Small known issue (not asked yet)
+On short windows the fixed About corner flower (`#about-flower`) overlaps the "Core threads" box. Offered a fix; the user has not answered.
 
-| new file | asset id | what it shows |
-|---|---|---|
-| flow-walk | ff55efb065ff489278d2e7c4df57625c | XR walk-through: Enter, Stock, Design, Adjust, Fabrication, Assembly; darker = revisited more |
-| flow-pipeline | 293d09e4db5629b4f1e7fa561b691881 | Goal B: 8,910 candidates → 55, then stock assigned; XR 1–4 review points |
-| flow-timing | bdda50db2b48baf9f7d2cce8c5df6745 | Stock arrives early / midway / late: what tool and interface must do |
-| flow-riba | 75a44aeecda055b88093434c46f0c0b4 | How stock timing shifts RIBA tasks (3133×3145) |
-| flow-iterate | 859dff0acea7700c4e06a4a9ea2cbbbb | Where the tool iterates, recomputes, keeps (3133×3271) |
-| ui-joint | 12f58fc47726bbcad345119f9e823846 | Unity: joint copy, old and new cuts marked (1280×800) |
-| ui-stock | ee13625c39e4efc266d85077a16a72e5 | Unity: "Stock that fits" + Selection panels |
+## 0b. Done in the cloud session (all live)
+- **Interactive VR Loop**: the 4 old flowcharts were replaced by 7 figures from the Focus Work doc: flow-walk, ui-stock, ui-joint, flow-pipeline, flow-timing, flow-riba, flow-iterate (order in works.js, between 05 and stock).
+- **About page** (`about.html` / `about.css`, many small appended blocks at the end of about.css; later rules win):
+  - first screen: grey-label / ink-value facts ("Practice:", "Location:"), one text size `--ab-size:13px`, a large serif name line `.ab-name` ("Suyang Meng") at the bottom;
+  - record headings as large numbered rows (`.ab-head`: grey number, ink title, bold sans); years in sans;
+  - `PRESENT` pill after "Exchange at ETH Zurich." (`.ab-now`);
+  - **Swiss map** `.ab-map` under the "Not a studio" note (both inside `.ab-right`, a flex column, so they never overlap): black outline, a dot on Zurich, a turning chrome 3D diamond above it (SVG octahedron drawn by an inline script at the end of about.html), caption "CURRENT / ETH ZURICH, SWITZERLAND" centred above, blinking slowly. Shown **only while the portrait is hovered** (always shown on touch). The user rejected: green colour, a flag cross, a flat diamond, and other positions.
+  - corner flower is now the live point-cloud lily (`about-flower.js`, needs `lily-points.js` + `botanical-flower.js`), swaying and turning; it links to `index.html#specimen`.
+- **Home corner flower** (Pages/Gallery views, `botanical.js`): stays 3D and sways when docked, but does **not** turn (user asked: turning only on About). `#specimen` on arrival starts the flower docked and grows it to the centre.
+- **Page transitions** (`theme.css`): cross-document View Transitions, 0.6 s fade; the home portrait (`#about-card .ac-photo`) and the About portrait (`.ab-portrait`) share `view-transition-name: portrait`, so it moves and grows (0.9 s). Chrome/Edge 126+.
+- **Dependencies**: `npm audit fix` on package-lock.json (proxy-addr, body-parser, multer, qs); 0 vulnerabilities locally. Only `server.js` uses them; the site is static.
+- Pages deploy can fail once; rerun failed jobs (it worked on retry).
 
-Steps:
-1. Save each as jpg, at most 2400 px wide, quality 90.
-2. Delete the 4 old `flow-*.jpg`.
-3. In `public/works.js`, entry `interactive-vr-loop`, replace the 4 old flow items with these, with real w/h and short English captions. Keep everything else in this order: v1 video, xr-look/beam/shade/saw, rec-walk, rec-search, 01 (latest V2 interface), 02, 05, stock, feasible.
-
-Do not trim white borders on UI screenshots. The flow-walk figure says "schematic scenes generated with Figma AI"; keep that in its caption.
-
-**The user rejected the last tool call (the conversion command) without saying why.** Confirm the figure choice with them before running it, e.g. whether they want all 7 or only the flowcharts.
-
-### 0.2 About page: "present" marker
-
-In the About record, "Exchange at ETH Zurich." at the end of the Aalto studies row (`public/about.html` line ~50, row "2024–now") needs a "present" marker, since it is ongoing. Make it small, in the page's own mono/ink style (for example `· present` in `--muted`, or a small outlined tag). The user dislikes loud styling (see 2.3).
-
-### 0.3 About page: typography after the reference
-
-The user sent a reference: a photographer site, "Cristina Gómez" (an image only, no link). The user said "学习她在字体上的差异优化个人页", i.e. learn from its type contrasts. What it does:
-- large, light **serif display name** at the bottom of the first screen;
-- everything else in a small, bold grotesk at one size;
-- label/value pairs: label in grey, value in black, e.g. "Location: / Andalusia, Spain (3:32 PM)", and "Theme: Light Mode, **Dark Mode**" with the active option in black;
-- numbered menu rows `01 Index ↗` between thin rules; the current row greyed.
-
-Apply this to `about.html` / `about.css`:
-- one serif display line for the name;
-- grey-label / ink-value pairs in the facts;
-- fewer sizes overall.
-
-Keep the existing record rows (studies, experience, recognition, tools). Show a screenshot before deploying.
-
-### 0.4 Still waiting on the user
-- **Green City Belt hero** (`works/green-belt/hero.jpg`, 1591×1166, upscaled) is blurry. The user is looking for the original render ("我再找找"). No better source was found in the PDFs or on the D: and E: drives.
-- **Quest XR videos**: the in-headset recordings (`com.oculus.browser-2026111x-*.mp4`, about 150 MB each, under `D:/Doc_Castle/04_Exchange/04_研究/毕设_Aalto硕士论文/presentation_2026-11-10/quest_videos/`) are Git LFS pointers locally and `git lfs pull` fetched nothing. The page uses the 4K stills (xr-look/beam/shade/saw) instead. Ask the user for the videos if they want motion.
-- The turf-house era (ERA 01/06) was only checked in a Node render, not in a live browser.
-
-## 1. Done this session (all live)
+## 1. Done in the earlier local session (all live)
 
 - **Head demo** (`works/dual-arm-robotic-bartender/head-demo.html`): transparent background; panels at .5 alpha and collapsed by default (`<body class="nopanels">`). `.wk-embed-page` drops the frame background for embedded .html pages.
 - **Compadre** cover is the yellow banner (`works/compadre-and-logi-mat/banner.jpg`).
@@ -79,7 +54,7 @@ Keep the existing record rows (studies, experience, recognition, tools). Show a 
   - V2 interface 01/02/05;
   - stock and feasible-space analysis;
   - cover = XR LOOK shot.
-  - The 4 flowcharts are the old ones (see 0.1).
+  - (flowcharts since replaced, see 0b)
 
 ## 2. How to work here
 
@@ -113,5 +88,5 @@ Don't `rm -rf` unresolved paths.
 ### 2.5 Commit trailer
 ```
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_0142gawLBVB4ujGVQjQ6BExh
+Claude-Session: <the current session link>
 ```
