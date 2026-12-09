@@ -114,3 +114,6 @@
 @keyframes ab-ping{0%{transform:scale(.5);opacity:1}100%{transform:scale(2.2);opacity:0}}
 @media(prefers-reduced-motion:reduce){.ab-map .ring{animation:none}}
 @media(max-width:900px){.ab-map{grid-column:1;grid-row:auto;justify-self:center;margin:0}}
+/* faint outline and a faint Swiss cross, no square */
+.ab-map .ch{stroke:var(--muted);opacity:.45}
+.ab-map .cross{fill:#d52b1e;opacity:.16}
