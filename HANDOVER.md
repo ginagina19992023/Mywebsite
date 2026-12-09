@@ -1,115 +1,117 @@
-# HANDOVER: Mywebsite (2026-12-08)
+# HANDOVER: Mywebsite (2026-12-09)
 
-The next session starts in `D:\GitHub\Mywebsite`; the USB connection was unstable. This file is the full context. Delete it when you are done with it.
+The next session starts in `D:\GitHub\Mywebsite`. The user wants replies in **Chinese**. This file is the full context; delete it when done.
 
+Live: https://ginagina19992023.github.io/Mywebsite/. Last deployed commit: `7aeb2f6` (deploy succeeded). The working tree is clean, so everything below "Done" is live.
 
-## 0. Latest round (later on 2026-12-08)
+## 0. Open tasks, in order
 
-- **Pages, one project per screen**: in `botanical.js`, `makeSlide()` turns each project into an `<article class="project-slide">` of 100svh, inside `.slide-stack`.
-  - Scrolling: `html:has(body[data-view=pages]){scroll-snap-type:y mandatory}` plus `scroll-snap-stop:always`, so scrolling settles on one project at a time.
-  - Current slide: an IntersectionObserver (`slideWatch`, threshold .55) sets `.is-current`; other slides fade to .12 opacity and sit 48px lower, so the switch reads as continuous.
-  - Category intros (`.module-heading`) are chapter snap points.
-  - The other session's fixed lily and `--px/--py` parallax are kept (`.slide-figure` follows `--px`).
-  - Styles: the end of `botanical.css`, section "Pages: one project per screen". **The user wants to send another reference image for this.**
-- **Fingerprint cursor, real particles**: `fingerprint-points.js` holds about 3,900 points sampled from the ridges of a real fingertip (the violet finger in the Gallery collage: gallery-collage.svg, crop 725,55–850,245, 4× upscale, local-contrast ridge detection, 6px grid thinning).
-  - `fingerprint-cursor.js` tilts it −28° and narrows it to 0.86, like a right index finger, with the pad centred on the hotspot.
-  - Moving sheds particles from the ridges; a click leaves a print that fades.
-- **Game material**: from itch.io and the earlier site (virginiameng.mysxl.cn/game-design; the content renders client-side, so it was read through the browser).
-  - The Incompetent Hero: Vimeo 1097421955 plus itch images
-  - Rolling Through Mökki: Vimeo 1086215634, YouTube MUAaJTPIRTU, itch cover
-  - LIMBOOL: YouTube ZnRIxMh6udo
-  - Echo Within: Vimeo 1086024524
-  - Hosted videos use `{embed: url, src: poster, w, h, caption}` in `images`. The USB has no folder named 网页; it only holds `backup`.
-- **Covers**: 10 projects got a cleaner `works/<slug>/hero.jpg` (a single photo or render instead of a whole portfolio page), set explicitly as `cover`.
-  - Townhub, Green Belt and Li River heroes were re-rendered from the source PDFs (Architecture 2026 p12 / p43, VOGT p58) at 1600px and trimmed. The thesis entry is now 'Interactive VR Loop' (slug interactive-vr-loop); 'Designing with Scarcity' was the title of a reference thesis (Aalborg), not hers. Its images come from D:/Doc_Castle/04_Exchange/04_研究/毕设_Aalto硕士论文 (presentation_2026-11-10, 43_本地验证截图); never touch 03_visa there. SkiSole and Yunmengshan images came from E:/backup/C_Users/Desktop/HCIX 2026 2.pdf (pages 4, 5, 10); page 11 there is Paranoid Holmes, a project not yet on the site. Better source images from the user would help.
+### 0.1 Interactive VR Loop: replace the old flowcharts (started, nothing changed yet)
 
-## 1. Current state
+The user said the 4 flowcharts now on the page are old: `flow-loop`, `flow-material`, `flow-space`, `flow-compare` in `public/works/interactive-vr-loop/`. Use the new figures from the claude.ai doc "Focus Work — One Page":
+- slug `a3de4ade-09ba-4da9-8309-af876493d13e`
+- link https://claude.ai/artifact/MEe5XzzjeMfTYB7aRmff5F
 
-Branch `feature/project-pages`, merged with `origin/main` (the other session's visual changes: galaxy scene, Pages parallax, fixed lily). Pushed to `origin/feature/project-pages` and `origin/main`; main deploys to GitHub Pages: https://ginagina19992023.github.io/Mywebsite/
+Fetch each with `mcp__claude-artifacts__read_asset(slug, id, max_bytes=4194304)`. The tool saves a png under the scratchpad (`.../scratchpad/artifact-files/<slug>/<id>.png`); that folder may be gone after a restart, so fetch again.
 
-Done:
-- **Project pages**: `public/work.html?w=<slug>` + `work.js` + `work.css`. Style follows the user's references (Inner Echo / Wentape studio sites):
-  - layout: title | facts | description, then an asymmetric image pair, then ruled rows and a numbered process
-  - images: "Index of images" with a lightbox; inline video loops (an image entry with `video:` and a `src:` poster)
-  - colour: one per-project `theme.accent`
-  - category variants at the end of `work.css` (games / robotics / ...)
-- **About**: `about.html` + `about.css` + `about.js`.
-  - first screen: centred small black-and-white portrait (`img/portrait-bw.jpg`, colour on hover), two mono callout boxes with leader lines (references: Sutéra / Courtney Weimer)
-  - statement: uppercase with a blurred ghost echo behind it
-  - record: ruled index rows of studies, experience, recognition and tools, plus the index of all projects
-- **Header name**: clicking "SUYANG MENG" now opens About on every page (`#home` is now `<a href="about.html">`).
-- **Gallery grid**: sizes itself to the number of projects. `side = max(3, ceil(sqrt(N)))` in `botanical.js build()`; the hand collage and `gallery-hand.js` (point cloud on hover) split by `side`; blank cells fill to side² ("/ OPEN"). 22 projects gives 5×5.
-- **Hover particles**: fixed. The cause was `bind(card,index,side)` shadowing the outer `side` (TDZ error). It is renamed `grid`.
-- **Deep links**: `index.html#gallery` / `#pages` open those views. The code must stay **inside** the IIFE in botanical.js.
-- **Fingerprint cursor**: `fingerprint-cursor.js` on all three pages. A fingertip-print of dots follows the mouse and sheds particles as it moves. It is off on touch devices and with reduced motion.
-- **works.js**: 22 projects.
-  - Veggie Vengeance removed (user's request).
-  - Theta added (games; images from itch.io).
-  - Robotics replaced by **Robomates** (slug `dual-arm-robotic-bartender` kept). Its material is in `works/dual-arm-robotic-bartender/`:
-    - images: PPT images `r01–r11`, cover
-    - 5 mp4 videos, each with a jpg poster
-    - interactive 3D head demo `head-demo.html` (self-contained three.js, no network calls)
+| new file | asset id | what it shows |
+|---|---|---|
+| flow-walk | ff55efb065ff489278d2e7c4df57625c | XR walk-through: Enter, Stock, Design, Adjust, Fabrication, Assembly; darker = revisited more |
+| flow-pipeline | 293d09e4db5629b4f1e7fa561b691881 | Goal B: 8,910 candidates → 55, then stock assigned; XR 1–4 review points |
+| flow-timing | bdda50db2b48baf9f7d2cce8c5df6745 | Stock arrives early / midway / late: what tool and interface must do |
+| flow-riba | 75a44aeecda055b88093434c46f0c0b4 | How stock timing shifts RIBA tasks (3133×3145) |
+| flow-iterate | 859dff0acea7700c4e06a4a9ea2cbbbb | Where the tool iterates, recomputes, keeps (3133×3271) |
+| ui-joint | 12f58fc47726bbcad345119f9e823846 | Unity: joint copy, old and new cuts marked (1280×800) |
+| ui-stock | ee13625c39e4efc266d85077a16a72e5 | Unity: "Stock that fits" + Selection panels |
 
-## 2. User feedback not yet fully done
+Steps:
+1. Save each as jpg, at most 2400 px wide, quality 90.
+2. Delete the 4 old `flow-*.jpg`.
+3. In `public/works.js`, entry `interactive-vr-loop`, replace the 4 old flow items with these, with real w/h and short English captions. Keep everything else in this order: v1 video, xr-look/beam/shade/saw, rec-walk, rec-search, 01 (latest V2 interface), 02, 05, stock, feasible.
 
-1. "有点丑" / "首图都不太行" ("a bit ugly" / "the lead images don't work"). The project pages were redone in the reference style. The user has not yet seen the new version. **Ask first** whether it is right now, and which project's lead image is still wrong.
-   - Lead images come from crops of portfolio pages (`scripts/prepare-work-images.py`, `SPEC` dict). Some still show the title layout of a portfolio page (e.g. Grounds Creeper 01 has the text "04 The Grounds Creeper"). Re-crop to the drawing or render itself, or set `cover` to a better figure.
-   - On the project page the small image in the pair is the **last** figure (`pick = figures.length - 1`).
-2. Interaction projects (SkiSole, Gesture Gloves, Compadre) show "Case study being assembled" on Pages cards. That card text now uses `status`; check these three on the Pages view.
-3. Old `public/works/dual-arm-robotic-bartender/01–06.jpg` (from the portfolio) are no longer referenced. They can be deleted.
-4. Phone width (390px) and dark mode were checked by DOM measurement for every page (index #pages / #gallery, about, all 22 project pages): no horizontal overflow, no broken images, dark colours applied. Fixed: the about ghost statement overflowed (`.ab-stage{overflow:clip}`). Not checked visually: the USB (E:) is full, so screenshots could not be saved.
+Do not trim white borders on UI screenshots. The flow-walk figure says "schematic scenes generated with Figma AI"; keep that in its caption.
 
-## 3. How to run and check
+**The user rejected the last tool call (the conversion command) without saying why.** Confirm the figure choice with them before running it, e.g. whether they want all 7 or only the flowcharts.
 
-```powershell
-cd D:\GitHub\Mywebsite\public
-python -m http.server 8777 --bind 127.0.0.1
-# http://127.0.0.1:8777/index.html#gallery
-# http://127.0.0.1:8777/work.html?w=the-grounds-creeper
-# http://127.0.0.1:8777/about.html
+### 0.2 About page: "present" marker
+
+In the About record, "Exchange at ETH Zurich." at the end of the Aalto studies row (`public/about.html` line ~50, row "2024–now") needs a "present" marker, since it is ongoing. Make it small, in the page's own mono/ink style (for example `· present` in `--muted`, or a small outlined tag). The user dislikes loud styling (see 2.3).
+
+### 0.3 About page: typography after the reference
+
+The user sent a reference: a photographer site, "Cristina Gómez" (an image only, no link). The user said "学习她在字体上的差异优化个人页", i.e. learn from its type contrasts. What it does:
+- large, light **serif display name** at the bottom of the first screen;
+- everything else in a small, bold grotesk at one size;
+- label/value pairs: label in grey, value in black, e.g. "Location: / Andalusia, Spain (3:32 PM)", and "Theme: Light Mode, **Dark Mode**" with the active option in black;
+- numbered menu rows `01 Index ↗` between thin rules; the current row greyed.
+
+Apply this to `about.html` / `about.css`:
+- one serif display line for the name;
+- grey-label / ink-value pairs in the facts;
+- fewer sizes overall.
+
+Keep the existing record rows (studies, experience, recognition, tools). Show a screenshot before deploying.
+
+### 0.4 Still waiting on the user
+- **Green City Belt hero** (`works/green-belt/hero.jpg`, 1591×1166, upscaled) is blurry. The user is looking for the original render ("我再找找"). No better source was found in the PDFs or on the D: and E: drives.
+- **Quest XR videos**: the in-headset recordings (`com.oculus.browser-2026111x-*.mp4`, about 150 MB each, under `D:/Doc_Castle/04_Exchange/04_研究/毕设_Aalto硕士论文/presentation_2026-11-10/quest_videos/`) are Git LFS pointers locally and `git lfs pull` fetched nothing. The page uses the 4K stills (xr-look/beam/shade/saw) instead. Ask the user for the videos if they want motion.
+- The turf-house era (ERA 01/06) was only checked in a Node render, not in a live browser.
+
+## 1. Done this session (all live)
+
+- **Head demo** (`works/dual-arm-robotic-bartender/head-demo.html`): transparent background; panels at .5 alpha and collapsed by default (`<body class="nopanels">`). `.wk-embed-page` drops the frame background for embedded .html pages.
+- **Compadre** cover is the yellow banner (`works/compadre-and-logi-mat/banner.jpg`).
+- **White borders** were trimmed on 61 images, and w/h were updated in works.js / works-images.js. Rule: a row counts as border only if it has ≤1 pixel with min channel <228; ignore trims under 4 px. Never trim UI screenshots.
+- **Duplicates** within a project were removed (a figure equal to the cover is filtered in work.js).
+- **Gallery** column aligned with Pages: `margin-left:22%` on heading, nav and grid (end of `botanical.css`). Square covers use `object-fit:cover`.
+- **Flower** (`#specimen-return`) is centred under the About card. An About-page flower is at `#about-flower` → index.html.
+- **Avatar**: `about-card-dots.js` redraws the portrait as a dot matrix in `--ink`; the photo shows on hover; card opacity .3.
+- **Turf houses**: a new first world, `turfstead()`, in `botanical-worlds.js`; eras shifted (`eraStarts`, `sceneNames`, ERA 0x/06).
+- **Experiment note** at the bottom of the home page: 8.5px/1.25 Courier.
+- **Green City Belt**: renamed; figures 01–04 re-rendered from Work Portfolio pp. 45–48.
+- **Mutation Field**: figures from Work Portfolio pp. 9–12, including the typology/mutation model study.
+- **Tools list**: rows like Recognition. AutoCAD, Revit, Rhino and Grasshopper are in `<em>` (full ink); the rest are muted. The user called a bold condensed caps version "太丑了" ("too ugly").
+- **Fingerprint cursor** on the light theme: `#a2978b` (light brown-grey).
+- **Interactive VR Loop**, rebuilt:
+  - Quest 3 video;
+  - 4 XR passthrough stills;
+  - 2 desktop recordings (40 s);
+  - V2 interface 01/02/05;
+  - stock and feasible-space analysis;
+  - cover = XR LOOK shot.
+  - The 4 flowcharts are the old ones (see 0.1).
+
+## 2. How to work here
+
+### 2.1 Deploy
+Branch `feature/project-pages`. Commit, push, then `git checkout main && git merge --no-edit feature/project-pages && git push`, then switch back. Pages deploy often fails with "No artifacts named github-pages"; run `gh run rerun <id>` after about 30 s.
+
+### 2.2 Local check
+- Server: `python -m http.server 8777 --bind 127.0.0.1` in `public/`, run in the background.
+- Playwright MCP is usually down, so use the CDP helper. It is in the old session scratchpad and may be gone; rewrite it if needed. It launches Chrome headless with `--remote-debugging-port`, evaluates JS after 5 s, then screenshots.
+  ```
+  PORT=94xx PROF=<new name> DSF=1 node cdp.mjs <url> out.png '<js>' W H
+  ```
+  Use a new PORT and PROF each run.
+- Tools: Python (PIL, numpy, pymupdf) with `PYTHONUTF8=1`, and `D:/` paths inside code. ffmpeg: `/c/Program Files/AI ExpertMeet/resources/bindings/FFmpeg/ffmpeg -c:v libopenh264`.
+
+### 2.3 User preferences
+- Quick, direct action. Don't read large files or PDFs line by line when a targeted step works.
+- Quiet, editorial styling that matches the site. Loud fonts and colours get rejected.
+- Show the result (a screenshot) for visual changes.
+
+### 2.4 Never copy or touch
+- Revit install folder
+- `.nc` ocean data
+- `.3dmbak` and autosave files
+- visa and family-asset material: `D:/Doc_Castle/04_Exchange/03_visa`, `D:/Doc_Castle/03_Affairs/续签`
+- the Vterminal notes vault (it holds API keys)
+- game project folders (screenshots are fine)
+
+Don't `rm -rf` unresolved paths.
+
+### 2.5 Commit trailer
 ```
-Add `?v=N` to bypass the cache. Expect one console error: `/api/site-data` 404. It comes from the old server.js admin flow and is harmless on Pages.
-
-Regenerating the images: `python scripts/prepare-work-images.py <vogt_pages_dir> <arch_pages_dir> <exchange_docs_dir>`. It expects page renders as `pNN.jpg` (VOGT portfolio, 1800w) and `aNN.jpg` (Architecture 2026 portfolio, 1500w). They were in a temp scratchpad that may be gone. Re-render them from:
-- `D:\Document\求职_Tesla柏林设施布局实习\02_作品集\` (Architecture_2026_Portfolio.pdf and the VOGT PDF)
-
-with PyMuPDF (`page.get_pixmap(dpi=…)`). The script writes `public/works/<slug>/` and `public/works-images.js`. Hand-written `images:` in works.js (Theta, Robomates) take priority over it.
-
-## 4. Data rules
-
-- `works.js` entry fields: slug, category (architecture / immersive / interaction / games / robotics), title, subtitle, year, role, context, status, tools[], summary[], contribution[], highlights[{n,label}], process[{h,t}], cover, images[{src,w,h,caption, video?}], links[{label,url}], theme{accent,tint}.
-- Only claims the user has confirmed. No phone number, no visa or family material, nothing from `D:\Doc_Castle\04_Exchange\03_visa`, `01_邮件归档`, `02_官方文件`.
-- Unconfirmed items to verify with the user:
-  - Theta: exact scope of "interior architecture design"
-  - Robomates: the user's own role. Written as head and gripper design plus system development; the PPT credits the head Lico and the finger to the team.
-  - Green Belt and Compadre roles
-  - Tencent dates (the two old CVs conflict)
-
-## 5. Tesla application (`D:\Document\求职_Tesla柏林设施布局实习\`)
-
-- `01_简历CV\Suyang_Meng_CV_Tesla_Facility_Layout.docx/pdf`: 1 page. AutoCAD is not claimed until confirmed.
-- `07_求职信\Cover_Letter_…docx/pdf`: fill the `[PLACEHOLDER]` items: start date and duration, enrolment status, German level.
-- `02_作品集\Suyang_Meng_Portfolio_Tesla_Facility_Layout.pdf`: layout and plan projects first. Divider pages still carry the old numbers.
-- `00_待你确认清单.md`: the open questions.
-
-The detailed preparation plan (in Chinese, all aspects): `D:\Document\求职_Tesla柏林设施布局实习\准备计划_详细版.md`.
-
-### Preparation plan (short term)
-
-1. **This week**
-   - Confirm the open questions (AutoCAD, languages, ETH courses, Tencent dates, whether the 37.6% nesting figure can be published, phone number), then fill the CV and letter placeholders and export the PDFs.
-   - Renumber the portfolio dividers.
-   - Apply with CV + letter + portfolio (≤10 MB).
-2. **Website, before applying**
-   - Fix the lead images the user dislikes.
-   - Add a "Facility layout" reading path: Grounds Creeper (linear layout and infrastructure), Green Belt (BIM / Revit), Townhub (plan organisation), SO-101 (robot cell).
-   - Write the Green Belt role.
-   - Add real screenshots for SkiSole, LIMBOOL and Mokki.
-3. **New content you can make in 1–2 weeks**, all strong evidence for a facility-layout role:
-   - a factory-cell layout study redrawn in Revit or AutoCAD (equipment blocks, aisles, clearances, material flow arrows), one sheet
-   - a circulation and material-flow diagram of the Robomates bar station (arm reach envelopes, cup and bottle positions, guest zone)
-   - a short Revit family or a DWG standards sheet (layers, blocks) to show drawing discipline
-4. **Interview**
-   - Prepare a 2-minute walk-through each of Grounds Creeper (layout and infrastructure as one system) and Robomates (working remotely across 7,000 km, data quality over code: 0/14 → 6/6).
-   - Read about Tesla Grünheide: Giga Berlin, its layout and logistics, Revit/AutoCAD workflows, and German building-code basics (Arbeitsstättenverordnung, escape routes).
-   - Prepare questions about the team's BIM workflow.
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_0142gawLBVB4ujGVQjQ6BExh
+```
