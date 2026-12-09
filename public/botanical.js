@@ -329,7 +329,7 @@ function tick(time) {
   if (breeze > 0) breezeTime += elapsed / 1000;
   // At rest the flower turns slowly on its own (about one turn in 110 s) while it breathes in a light breeze.
   // Dragging stops the turn at once; the angle it reached is kept, so nothing jumps.
-  idleYaw = (idleYaw + elapsed * breeze * (docked ? .00035 : .000058)) % (Math.PI * 2);
+  idleYaw = (idleYaw + elapsed * breeze * (docked ? 0 : .000058)) % (Math.PI * 2);
   if (!idle || time - lastPaint > 29) {
     draw();
     lastPaint = time;
