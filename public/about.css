@@ -117,3 +117,7 @@
 /* faint outline and a faint Swiss cross, no square */
 .ab-map .ch{stroke:var(--muted);opacity:.45}
 .ab-map .cross{fill:#d52b1e;opacity:.16}
+/* smaller, in the spot circled: lower right of the portrait, under the right half of the note */
+.ab-map{width:112px;margin:0 0 0 calc(clamp(30px,7vw,120px) + 11vw);align-self:end}
+.ab-map figcaption{margin-top:8px;white-space:normal;font-size:10px;line-height:1.35}
+@media(max-width:900px){.ab-map{margin:0}}
