@@ -150,3 +150,7 @@
 @media(prefers-reduced-motion:reduce){.ab-map .ab-pin{animation:none}}
 /* back to the first position: under the note, left edges aligned */
 .ab-map{margin:0 0 2vh clamp(30px,7vw,120px)}@media(max-width:900px){.ab-map{margin:0}}
+/* the caption breathes slowly */
+.ab-map figcaption{animation:ab-blink 3.6s ease-in-out infinite}
+@keyframes ab-blink{0%,100%{opacity:1}50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.ab-map figcaption{animation:none}}
