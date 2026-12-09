@@ -131,3 +131,20 @@
 @media(prefers-reduced-motion:reduce){.ab-pin{animation:none}}
 .ab-map figcaption{white-space:nowrap}
 .ab-map{width:min(210px,80%);margin:0 0 0 calc(clamp(30px,7vw,120px) + 8vw)}@media(max-width:900px){.ab-map{margin:0}}
+/* no cross; a small turning 3D diamond in ink tones, tip on Zurich */
+.ab-map .cross{display:none}
+.ab-map .ab-pin{background:none;clip-path:none;animation:none;width:16px;height:24px;margin:-22px 0 0 -8px;overflow:visible}
+.ab-pin .f{fill:color-mix(in srgb,var(--ink) var(--t),var(--paper));stroke:var(--ink);stroke-width:.6;stroke-linejoin:round}
+.ab-pin .back{display:none}
+/* metal diamond: chrome greys, thin light edges; caption centred above it */
+.ab-pin .f,.ab-pin polygon{stroke:rgba(255,255,255,.55);stroke-width:.35;stroke-linejoin:round}
+.ab-map .ab-pin{width:20px;height:30px;margin:-29px 0 0 -10px;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.28))}
+.ab-map{position:relative}
+.ab-map figcaption{position:absolute;left:57.1%;top:21.9%;margin:0;transform:translate(-50%,calc(-100% - 36px));text-align:center}
+/* a dot on the spot, the diamond floating just above it */
+.ab-map .dot{fill:var(--ink)}
+.ab-map .shadow{fill:var(--ink);opacity:.12}
+.ab-map .ab-pin{margin-top:-37px;animation:ab-float 3.2s ease-in-out infinite}
+.ab-map figcaption{transform:translate(-50%,calc(-100% - 44px))}
+@keyframes ab-float{0%,100%{translate:0 0}50%{translate:0 -3px}}
+@media(prefers-reduced-motion:reduce){.ab-map .ab-pin{animation:none}}
