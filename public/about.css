@@ -79,3 +79,18 @@
 /* Tools: same rows as Recognition; core layout tools in full ink, the rest muted. */
 .ab-tools span{color:var(--muted)}
 .ab-tools em{font-style:normal;color:var(--ink)}
+
+/* Type after the reference: one light serif display line for the name; everything else
+   a small grotesk at one size, grey labels against ink values. */
+.about{--ab-size:13px}
+.ab-line{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px;font:500 var(--ab-size)/1.4 var(--sans);letter-spacing:0;text-transform:none}
+.ab-line div{display:flex;gap:6px}
+.ab-line dt{color:var(--muted)}
+.ab-line dd{margin:0;color:var(--ink)}
+.ab-stage{grid-template-rows:auto 1fr auto auto}
+.ab-statement{font-size:var(--ab-size);font-weight:500}
+.ab-name{grid-column:1/-1;grid-row:4;margin:5vh 0 0;font:400 clamp(56px,10vw,152px)/.9 'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;letter-spacing:-.035em;color:var(--ink);text-align:center}
+.ab-list li,.ab-tools{font-size:var(--ab-size)}
+.ab-index strong{font-size:var(--ab-size)}
+.ab-now{font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:0 6px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+@media(max-width:900px){.ab-name{grid-row:auto;margin-top:2vh}}
