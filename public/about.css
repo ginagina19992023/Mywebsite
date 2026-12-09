@@ -154,3 +154,7 @@
 .ab-map figcaption{animation:ab-blink 3.6s ease-in-out infinite}
 @keyframes ab-blink{0%,100%{opacity:1}50%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.ab-map figcaption{animation:none}}
+/* map and caption only while the portrait is hovered */
+@media(hover:hover){
+.ab-map{opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s}
+.ab-stage:has(.ab-portrait:hover) .ab-map,.ab-map:hover{opacity:1;visibility:visible;transition:opacity .5s ease}}
