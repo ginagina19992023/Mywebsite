@@ -130,3 +130,4 @@
 @keyframes ab-turn{from{transform:perspective(60px) rotateY(0)}to{transform:perspective(60px) rotateY(360deg)}}
 @media(prefers-reduced-motion:reduce){.ab-pin{animation:none}}
 .ab-map figcaption{white-space:nowrap}
+.ab-map{width:min(210px,80%);margin:0 0 0 calc(clamp(30px,7vw,120px) + 8vw)}@media(max-width:900px){.ab-map{margin:0}}
