@@ -180,7 +180,7 @@ function draw() {
   }
   const lowCenter = h * .54 - closeScale * 1.01;
   landmarks = cloud.paint(ctx, {
-    yaw: dragYaw + idleYaw, phase: state.phase, flat: state.flat, dark: PortfolioTheme.dark,
+    yaw: dragYaw + idleYaw, phase: state.phase, flat: state.flat * (1 - state.dock), dark: PortfolioTheme.dark,
     breeze, breezeTime,
     x: cloud.mix(w * .5, w < 560 ? 37 : 83, state.dock),
     y: cloud.mix(cloud.mix(h * .485, lowCenter, seedZoom), h - (w < 560 ? 70 : 105), state.dock),
@@ -321,13 +321,15 @@ function tick(time) {
   cursor.impulse = reduced.matches ? 0 : blend(cursor.impulse, cursor.target, .014);
   cursor.x = blend(cursor.x, cursor.nextX, .025);
   cursor.y = blend(cursor.y, cursor.nextY, .025);
-  const idle = !reduced.matches && !gesture && !document.hidden && state.view === 'flower' &&
-    time >= idleAfter;
+  // Docked in the corner (Pages, Gallery) the flower keeps swaying and turning too.
+  const docked = state.view !== 'flower' && state.dock > .98;
+  const idle = !reduced.matches && !gesture && !document.hidden &&
+    ((state.view === 'flower' && time >= idleAfter) || docked);
   breeze = reduced.matches ? 0 : gesture ? blend(breeze, 0, .02) : blend(breeze, idle ? 1 : 0, .0022);
   if (breeze > 0) breezeTime += elapsed / 1000;
   // At rest the flower turns slowly on its own (about one turn in 110 s) while it breathes in a light breeze.
   // Dragging stops the turn at once; the angle it reached is kept, so nothing jumps.
-  idleYaw = (idleYaw + elapsed * breeze * .000058) % (Math.PI * 2);
+  idleYaw = (idleYaw + elapsed * breeze * (docked ? .00035 : .000058)) % (Math.PI * 2);
   if (!idle || time - lastPaint > 29) {
     draw();
     lastPaint = time;

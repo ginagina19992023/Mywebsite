@@ -42,3 +42,8 @@
   --button-ink: #182633;
 }
 
+
+/* Page changes: the same soft cross-fade in every direction (home <-> About <-> work pages). */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.6s;animation-timing-function:ease}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}

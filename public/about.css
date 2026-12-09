@@ -69,7 +69,7 @@
 .ab-stage{overflow:clip}
 
 /* Living specimen: the flower from the home page, bottom right, links back to it */
-#about-flower{position:fixed;left:calc(3.8% + 39px - 48px);bottom:4%;z-index:9;width:96px;display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font:9px 'Courier New',monospace;letter-spacing:.06em}
+#about-flower{position:fixed;left:calc(3.8% + 39px - 55px);bottom:4%;z-index:9;width:110px;display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font:9px 'Courier New',monospace;letter-spacing:.06em}
 #about-flower img{width:72px;height:auto;display:block;transform-origin:50% 100%;animation:about-flower-sway 6s ease-in-out infinite}
 #about-flower:hover img{animation-duration:2.4s}
 @keyframes about-flower-sway{0%,100%{rotate:-2deg}50%{rotate:2deg}}
@@ -158,3 +158,12 @@
 @media(hover:hover){
 .ab-map{opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s}
 .ab-stage:has(.ab-portrait:hover) .ab-map,.ab-map:hover{opacity:1;visibility:visible;transition:opacity .5s ease}}
+
+/* the corner flower sways and turns, as on the home page */
+#about-flower{perspective:240px}
+#about-flower img{animation:about-flower-sway 6s ease-in-out infinite,about-flower-spin 18s linear infinite}
+@keyframes about-flower-spin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+@media(prefers-reduced-motion:reduce){#about-flower img{animation:none}}
+/* live point-cloud flower replaces the static image */
+#about-flower canvas{display:block;width:110px;height:130px}
+@media(max-width:760px){#about-flower canvas{width:70px;height:84px}}
