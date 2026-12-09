@@ -121,3 +121,12 @@
 .ab-map{width:112px;margin:0 0 0 calc(clamp(30px,7vw,120px) + 11vw);align-self:end}
 .ab-map figcaption{margin-top:8px;white-space:normal;font-size:10px;line-height:1.35}
 @media(max-width:900px){.ab-map{margin:0}}
+/* caption above, black outline as before, a turning diamond on Zurich */
+.ab-map figcaption{margin:0 0 8px;font:600 10px/1.35 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.ab-map figcaption span{display:block;color:var(--muted)}
+.ab-map .ch{stroke:currentColor;opacity:1}
+.ab-map-art{position:relative}
+.ab-pin{position:absolute;left:57.1%;top:21.9%;width:9px;height:15px;margin:-15px 0 0 -4.5px;background:var(--accent);clip-path:polygon(50% 0,100% 40%,50% 100%,0 40%);animation:ab-turn 3.2s linear infinite}
+@keyframes ab-turn{from{transform:perspective(60px) rotateY(0)}to{transform:perspective(60px) rotateY(360deg)}}
+@media(prefers-reduced-motion:reduce){.ab-pin{animation:none}}
+.ab-map figcaption{white-space:nowrap}
