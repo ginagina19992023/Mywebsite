@@ -94,3 +94,23 @@
 .ab-index strong{font-size:var(--ab-size)}
 .ab-now{font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:0 6px;margin-left:4px;vertical-align:1px;white-space:nowrap}
 @media(max-width:900px){.ab-name{grid-row:auto;margin-top:2vh}}
+
+/* Record headings after the reference menu rows: number grey, title in ink, larger and bold. */
+.ab-row .ab-head{display:flex;gap:14px;align-items:baseline;padding-top:0;font:600 clamp(18px,1.6vw,24px)/1.1 var(--sans);letter-spacing:-.01em;text-transform:none;color:var(--ink)}
+.ab-head small{font:inherit;color:var(--muted);min-width:1.6em}
+.ab-list b{font:600 var(--ab-size) var(--sans);color:var(--muted);padding-top:0}
+.ab-list li{font-weight:500}
+
+/* Where I am now: a line map of Switzerland, a dot on Zurich. */
+.ab-map{grid-column:3;grid-row:2;justify-self:start;align-self:end;margin:0 0 2vh clamp(30px,7vw,120px);width:min(210px,80%);color:var(--ink)}
+.ab-map svg{display:block;width:100%;height:auto;overflow:visible}
+.ab-map .ch{fill:none;stroke:currentColor;stroke-width:.9;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ab-map .dot{fill:var(--accent)}
+.ab-map .ring{fill:none;stroke:var(--accent);stroke-width:1;transform-origin:171.3px 42.7px;animation:ab-ping 2.6s ease-out infinite}
+.ab-map line{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3;vector-effect:non-scaling-stroke}
+.ab-map figcaption{margin-top:10px;white-space:nowrap;font:500 12px/1.4 var(--sans)}
+.ab-map figcaption span:first-child{color:var(--muted)}
+#ab-zurich-time{color:var(--muted)}
+@keyframes ab-ping{0%{transform:scale(.5);opacity:1}100%{transform:scale(2.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ab-map .ring{animation:none}}
+@media(max-width:900px){.ab-map{grid-column:1;grid-row:auto;justify-self:center;margin:0}}
