@@ -308,3 +308,5 @@ body[data-view=gallery] .metal-card.turning{transform:rotateY(90deg)!important;t
 #about-card img{opacity:0;transition:opacity .3s}
 #about-card:hover img,#about-card:focus-visible img{opacity:1}
 #about-card:hover .ac-dots,#about-card:focus-visible .ac-dots{opacity:0}
+/* the small home portrait and the About portrait are one element across the page change: it moves and grows */
+#about-card .ac-photo{view-transition-name:portrait}

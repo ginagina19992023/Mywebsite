@@ -748,6 +748,9 @@ document.addEventListener('portfolio-theme-change', paintSeed);
 addEventListener('pagehide',()=>{cancelAnimationFrame(frame);clearTimeout(idleTimer);frame=0;});
 addEventListener('pageshow',()=>{resetIdle();requestDraw();});
 // Deep links: index.html#gallery and index.html#pages open those views (used by the Back links on project pages).
+// Arriving from the About corner flower (index.html#specimen): start docked in the corner and grow to the centre,
+// the same move as the LIVING SPECIMEN button inside this page.
+if(location.hash==='#specimen'&&!reduced.matches){state.flat=1;state.dock=1;history.replaceState(null,'',location.pathname+location.search);requestDraw();}
 function openFromHash(){if(location.hash==='#gallery')setView('gallery');else if(location.hash==='#pages')setView('pages');}
 if(document.readyState==='complete')setTimeout(openFromHash,0);else addEventListener('load',()=>setTimeout(openFromHash,0));addEventListener('hashchange',openFromHash);
 })();

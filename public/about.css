@@ -167,3 +167,4 @@
 /* live point-cloud flower replaces the static image */
 #about-flower canvas{display:block;width:110px;height:130px}
 @media(max-width:760px){#about-flower canvas{width:70px;height:84px}}
+.ab-portrait{view-transition-name:portrait}
