@@ -44,16 +44,13 @@
 
 Gallery 选中某个类别时，每个作品显示自己的封面页；鼠标移上去才出现原拼贴图中对应的模块和粒子效果。单文件 `preview.html` 不内嵌这些图片。
 
-## 投递视图（Portfolio）
+## 投递视图（Portfolio，不公开）
 
-主页里的第四个视图，地址 `index.html#tesla`。顶栏、左侧栏和 Gallery 完全一样，中间的网格换成一个文档面板，里面是投递用作品集 PDF 的每一页（封面、cover letter、经历、项目）。首屏顶部的 `#apply-card`（“FOR TESLA / Portfolio”）打开它；面板上方的 All / Architecture / … 会跳到 Pages 对应的类别。
+主页里的第四个视图，**网站上没有任何入口**，只给拿到地址的人看：`…/Mywebsite/portfolio-<数字>/`（会跳到 `index.html#portfolio-<数字>`）。顶栏、左侧栏和 Gallery 完全一样，中间的网格换成一个文档面板，里面是投递用作品集 PDF 的每一页。标题右侧的 “MORE WORK ↗” 去 Gallery 并自动翻成作品封面；面板上方的 All / Architecture / … 会跳到 Pages 对应的类别。
 
-- 放文件：`python scripts/build-portfolio.py --portfolio <作品集.pdf>`（需要 PyMuPDF 或 poppler）。脚本把每页渲染成 JPG 放进 `public/portfolio/pages/`，把 PDF 复制成下载文件，并写出页面清单 `public/portfolio/pages.js`。之后提交并推送到 `main`。另有 `--cv <CV.pdf>`，会在作品集前面多放一份单独的 CV。
-- 两份拷贝：
-  - **公开版** `public/portfolio/`：首屏入口和 `#tesla` 打开的就是它。现在用 `--withhold 7-9` 生成，共 25 页；`--withhold` 会把这些页从网页和下载用的 PDF 里都去掉，面板里原位置显示一行 “available on request”。
-  - **带编码的完整版** `public/portfolio-<数字>/`：`python scripts/build-portfolio.py --portfolio <作品集.pdf> --out portfolio-<数字>`，全部 28 页。网站上没有任何地方链接到它，只有拿到完整地址 `…/Mywebsite/portfolio-<数字>/` 的人才打得开（会跳到 `index.html#portfolio-<数字>`）。编码写错时显示公开版。
-  - **这个仓库是公开的**：编码只对网站访客有效，翻 GitHub 仓库的人仍然能看到这个文件夹。要真正保密，得换成私有仓库或加密。
-- 标题右侧的 “MORE WORK ↗”（`#more-work`）只在这个视图里出现，点了去 Gallery。
-- 清单为空时（没放任何 PDF），首屏入口自动隐藏。
-- 换公司：改 `public/index.html` 里 `#apply-card` 的 “FOR TESLA”，以及 `public/botanical.js` 的 `setView` 里那一处 `'FOR TESLA'`。
+- 放文件：`python scripts/build-portfolio.py --out portfolio-<数字> --portfolio <作品集.pdf>`（需要 PyMuPDF 或 poppler）。脚本把每页渲染成 JPG 放进 `public/portfolio-<数字>/pages/`，把 PDF 复制成下载文件，写出页面清单 `pages.js` 和跳转用的 `index.html`。之后提交并推送到 `main`。另有 `--cv <CV.pdf>`（在作品集前面多放一份 CV）和 `--withhold 7-9`（去掉某些页，原位置显示一行说明）。
+- 现在的拷贝：`public/portfolio-463955567/`，全部 28 页，给 Tesla 投递用。要作废这个地址：删掉这个文件夹；要给另一家：换一个数字再生成一份。
+- 编码写错时回到主页。主页、Pages、Gallery、About 里都不要加指向它的链接。
+- **这个仓库是公开的**：编码只对网站访客有效，翻 GitHub 仓库的人仍然能看到这个文件夹（以及历史提交里的旧版本）。要真正保密，得换成私有仓库或加密。
+- 换公司：改 `public/botanical.js` 的 `setView` 里那一处 `'FOR TESLA'`。
 - 手机浏览器不能在网页里显示 PDF，所以面板里放的是每一页的图片；点任意一页会在新标签页打开大图，右上角是 PDF 下载。

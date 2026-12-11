@@ -1,9 +1,9 @@
 'use strict';
 
-// Application view of the home page (index.html#tesla): the portfolio (and a CV, if one is built in), as stacked page images
-// inside one panel. The pages come from portfolio/pages.js, written by scripts/build-portfolio.py.
+// Portfolio view of the home page: the portfolio (and a CV, if one is built in), as stacked page images inside one panel.
+// It is not linked from anywhere: it opens only at index.html#portfolio-<digits>, and its page list is
+// <that folder>/pages.js, written by scripts/build-portfolio.py --out portfolio-<digits>.
 (() => {
-  const publicDocs = typeof ApplyDocs === 'undefined' ? {} : ApplyDocs;
   const holder = document.querySelector('#apply-docs');
   const tabs = document.querySelector('#apply-tabs');
   const count = document.querySelector('#apply-count');
@@ -12,22 +12,16 @@
   const two = n => String(n).padStart(2, '0');
   let middle = null, shown = '';
 
-  // The entry on the opening view exists only when the public copy has pages.
-  const has = docs => ['cv', 'portfolio'].some(key => docs[key]?.pages?.length);
-  if (!has(publicDocs)) document.querySelector('#apply-card').hidden = true;
-
-  // index.html#portfolio-<digits> is an unlisted copy: its page list lives in that folder and is
-  // loaded only for that address. Anything else (or a wrong number) gets the public copy.
+  // The page list is loaded only for the address that names its folder. A wrong number shows the opening view.
   function load() {
     const coded = location.hash.match(/^#(portfolio-\d+)$/);
-    const want = coded ? coded[1] : 'public';
-    if (want === shown) return;
-    shown = want;
-    if (!coded) { render(publicDocs); return; }
+    if (!coded || coded[1] === shown) return;
+    shown = coded[1];
     const script = document.createElement('script');
     script.src = coded[1] + '/pages.js';
     script.onload = () => render(ApplyDocs);
-    script.onerror = () => render(publicDocs);
+    // A wrong number: back to the opening view, as if the address did not exist.
+    script.onerror = () => { history.replaceState(null, '', location.pathname + location.search); location.reload(); };
     document.head.append(script);
   }
 

@@ -1,13 +1,14 @@
-"""Build the CV + portfolio shown in the home page's application view (index.html#tesla).
+"""Build the CV + portfolio shown in the home page's portfolio view (index.html#portfolio-<digits>).
+
+The view is unlisted: nothing on the site links to it, so only people given that address see it.
 
 Phones do not show a PDF inside a web page (iOS shows only its first page, Android offers
 a download), so every PDF page is rendered to a JPEG; the view stacks them inside one panel,
 CV first, then the portfolio. Each PDF is also copied as the panel's download.
-Output: public/portfolio/{cv,pages}/NN.jpg, the two PDFs, and the list in pages.js.
+Output: public/portfolio-<digits>/{cv,pages}/NN.jpg, the PDFs, the list in pages.js and a redirecting index.html.
 
-Run:  python scripts/build-portfolio.py --cv <cv.pdf> --portfolio <portfolio.pdf>
-      --out portfolio-<digits> builds a second, unlisted copy (index.html#portfolio-<digits>):
-      nothing on the site links to it, so only people given that address see it.
+Run:  python scripts/build-portfolio.py --out portfolio-<digits> --portfolio <portfolio.pdf> [--cv <cv.pdf>]
+      (--out is the folder and the code in the address; pick a new number for a new recipient)
       (either one alone rebuilds only that document; --width and --quality are optional)
       --withhold 7-9,14 leaves those portfolio pages out of the website and of the downloadable
       PDF (for drawings that may not be published); the panel shows a note in their place.
@@ -27,10 +28,12 @@ ap.add_argument('--portfolio')
 ap.add_argument('--width', type=int, default=2000, help='pixel width of each landscape page image')
 ap.add_argument('--quality', type=int, default=84)
 ap.add_argument('--withhold', default='', help='portfolio pages to leave out, e.g. 7-9,14')
-ap.add_argument('--out', default='portfolio', help='folder under public/; portfolio-<digits> is the unlisted full copy')
+ap.add_argument('--out', required=True, help='folder under public/, named portfolio-<digits>; the digits are the code in the address')
 args = ap.parse_args()
 if not (args.cv or args.portfolio):
     ap.error('give --cv, --portfolio or both')
+if not re.fullmatch(r'portfolio-\d+', args.out):
+    ap.error('--out must be portfolio-<digits>: the site opens the portfolio only from such an address')
 ROOT = os.path.join(PUBLIC, args.out)
 os.makedirs(ROOT, exist_ok=True)
 
