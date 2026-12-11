@@ -1,0 +1,46 @@
+/* Portfolio: the PDF pages as one long scroll, then a door into the website.
+   Shares the top bar and type of the project pages (work.css). */
+.pf main{margin:0}
+.pf-count{color:var(--muted)}
+
+.pf-pages{margin:0 auto;padding:28px 3% 0;max-width:1500px;display:grid;gap:28px}
+.pf-page{margin:0;position:relative}
+.pf-page img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line)}
+.pf-page figcaption{margin-top:6px;font:10px var(--mono);letter-spacing:.1em;color:var(--muted);text-align:right}
+:root[data-theme=dark] .pf-page img{filter:brightness(.94)}
+.pf-empty{margin:18vh 0;text-align:center;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+.pf-more{scroll-margin-top:36px;margin:14vh 3% 0;padding:9vh 0 0;border-top:1px solid var(--ink)}
+.pf-kicker{margin:0 0 14px;font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pf-more h1{margin:0;font:500 clamp(26px,4.4vw,60px)/1.02 var(--sans);letter-spacing:-.02em}
+.pf-lede{margin:14px 0 0;max-width:34em;color:var(--muted)}
+
+.pf-doors{margin:7vh 0 0;border-top:1px solid var(--line)}
+.pf-doors a{display:grid;grid-template-columns:44px 1fr auto;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line);
+  text-decoration:none;font:500 clamp(15px,1.5vw,19px) var(--sans)}
+.pf-doors small{font:10px var(--mono);color:var(--muted)}
+.pf-doors i{font-style:normal;color:var(--muted);transition:transform .25s ease}
+.pf-doors a:hover{color:var(--accent)}
+.pf-doors a:hover i{transform:translate(3px,-3px);color:var(--accent)}
+
+.pf-grid{margin:8vh 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 18px}
+.pf-card{display:block;text-decoration:none}
+.pf-card span.im{display:block;aspect-ratio:4/3;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.pf-card img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.pf-card:hover img{transform:scale(1.03)}
+.pf-card b{display:block;margin-top:8px;font:500 13px/1.25 var(--sans)}
+.pf-card em{display:block;font:normal 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+.pf-foot{display:flex;justify-content:space-between;gap:20px;margin:12vh 3% 0;padding:16px 0 28px;border-top:1px solid var(--ink);
+  font:10px var(--mono);letter-spacing:.08em}
+.pf-foot a{text-decoration:none}
+
+@media(max-width:760px){
+  .pf-pages{padding:14px 0 0;gap:14px}
+  .pf-page img{border-left:0;border-right:0}
+  .pf-page figcaption{margin-right:3%}
+  .pf-grid{grid-template-columns:1fr 1fr;gap:18px 10px}
+  .wk-tools{gap:14px}
+}
+@media(prefers-reduced-motion:reduce){.pf-card img,.pf-doors i{transition:none}}
+@media print{.wk-top,.pf-more,.pf-foot{display:none}.pf-pages{padding:0;gap:0;max-width:none}.pf-page figcaption{display:none}}

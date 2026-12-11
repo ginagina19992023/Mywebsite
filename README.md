@@ -43,3 +43,9 @@
 3. 提交并推送到 `main`，GitHub Pages 一两分钟后自动更新。
 
 Gallery 选中某个类别时，每个作品显示自己的封面页；鼠标移上去才出现原拼贴图中对应的模块和粒子效果。单文件 `preview.html` 不内嵌这些图片。
+
+## Portfolio 页面（投递用的单一链接）
+
+`public/portfolio/` 是一个独立页面：先把作品集 PDF 的每一页从上到下铺开，滑到底是网站入口和全部项目封面。地址是 `<站点>/portfolio/`，主页不受影响。页面带 `noindex`，不会被搜索引擎收录。
+
+换 PDF：`python scripts/build-portfolio.py <作品集.pdf>`（需要 PyMuPDF 或 poppler）。脚本把每页渲染成 JPG 放进 `public/portfolio/pages/`，把 PDF 复制成下载文件，并改写 `index.html` 里的页面列表。之后提交并推送到 `main`。
