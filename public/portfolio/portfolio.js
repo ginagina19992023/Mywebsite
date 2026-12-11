@@ -1,29 +1,38 @@
 'use strict';
 
-// Portfolio page: a page counter in the top bar, and the website's projects after the last page.
+// CV and portfolio page: a page counter in the top bar, and the website's projects after the last page.
 (() => {
-  const pages = [...document.querySelectorAll('.pf-page')];
   const count = document.querySelector('#pf-count');
   const two = n => String(n).padStart(2, '0');
+  const sections = [...document.querySelectorAll('.pf-pages')];
+  const filled = [];
 
-  if (!pages.length) {
-    // No PDF has been built into the page yet (scripts/build-portfolio.py).
+  // A section whose PDF has not been built in yet (scripts/build-portfolio.py) is left out.
+  for (const section of sections) {
+    const pages = [...section.querySelectorAll('.pf-page')];
+    if (pages.length) { filled.push({section, pages}); continue; }
+    section.hidden = true;
+    document.querySelector(`.wk-tools a[href="#${section.id}"]`)?.setAttribute('hidden', '');
+  }
+
+  if (!filled.length) {
     const note = document.createElement('p');
     note.className = 'pf-empty';
-    note.textContent = 'The portfolio is being updated.';
-    document.querySelector('#pages').append(note);
-    document.querySelector('#pf-pdf').hidden = true;
+    note.textContent = 'CV and portfolio are being updated.';
+    document.querySelector('.pf-intro').append(note);
   } else if ('IntersectionObserver' in window) {
     // The page that crosses the middle of the screen is the current one.
-    const seen = new IntersectionObserver(entries => {
-      for (const e of entries) {
-        if (e.isIntersecting) count.textContent = `PORTFOLIO ${two(pages.indexOf(e.target) + 1)} / ${two(pages.length)}`;
-      }
-    }, {rootMargin: '-50% 0px -50% 0px'});
-    pages.forEach(p => seen.observe(p));
-    const more = document.querySelector('#more');
-    new IntersectionObserver(([e]) => { if (e.isIntersecting) count.textContent = 'WEBSITE'; },
-      {rootMargin: '-50% 0px -50% 0px'}).observe(more);
+    const middle = {rootMargin: '-50% 0px -50% 0px'};
+    for (const {section, pages} of filled) {
+      const seen = new IntersectionObserver(entries => {
+        for (const e of entries) {
+          if (e.isIntersecting) count.textContent = `${section.dataset.label} ${two(pages.indexOf(e.target) + 1)} / ${two(pages.length)}`;
+        }
+      }, middle);
+      pages.forEach(p => seen.observe(p));
+    }
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) count.textContent = 'WEBSITE'; }, middle)
+      .observe(document.querySelector('#more'));
   }
 
   // Project covers from the website's own list (works.js), so this never goes out of date.

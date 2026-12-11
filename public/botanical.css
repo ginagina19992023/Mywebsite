@@ -310,3 +310,17 @@ body[data-view=gallery] .metal-card.turning{transform:rotateY(90deg)!important;t
 #about-card:hover .ac-dots,#about-card:focus-visible .ac-dots{opacity:0}
 /* the small home portrait and the About portrait are one element across the page change: it moves and grows */
 #about-card .ac-photo{view-transition-name:portrait}
+
+/* ── Application entry: one label at the top of the opening view, drawn like the flower's own labels.
+   It leads to portfolio/ (CV, then the portfolio PDF pages). */
+#apply-card{position:fixed;left:50%;top:60px;translate:-50% 0;z-index:9;display:grid;gap:1px;min-width:168px;padding:6px 12px 7px;
+  border:1px solid var(--ink);background:var(--paper);color:var(--ink);text-decoration:none;text-align:left}
+#apply-card small{font:9px 'Courier New',monospace;letter-spacing:.14em;color:var(--annotation)}
+#apply-card span{display:flex;justify-content:space-between;gap:14px;font:14px/1.25 Arial,Helvetica,sans-serif}
+#apply-card i{font-style:normal;transition:translate .25s ease}
+#apply-card:hover,#apply-card:focus-visible{background:var(--ink);color:var(--paper)}
+#apply-card:hover small,#apply-card:focus-visible small{color:inherit}
+#apply-card:hover i{translate:2px -2px}
+body:not([data-view=flower]) #apply-card{display:none}
+@media(max-width:760px){#apply-card{top:78px;min-width:150px;padding:5px 10px 6px}#apply-card span{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#apply-card i{transition:none}}
