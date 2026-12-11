@@ -350,6 +350,7 @@ body[data-view=apply] .collection-heading h1{font-family:Arial,sans-serif;letter
 .apply-page.tall{max-width:860px}
 .apply-page img{display:block;width:100%;height:auto}
 :root[data-theme=dark] .apply-page img{filter:brightness(.94)}
+.apply-withheld{margin:0;padding:22px 14px;border:1px dashed var(--strong-line);text-align:center;font:10px/1.6 'Courier New',monospace;letter-spacing:.1em;color:var(--muted)}
 .apply-empty{margin:0;padding:16vh 0;text-align:center;font:11px 'Courier New',monospace;letter-spacing:.08em;color:var(--muted)}
 .apply-end{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:baseline;margin:0;padding:14px;border-top:1px solid var(--line);background:var(--nav-surface);
   font:11px 'Courier New',monospace;letter-spacing:.06em}

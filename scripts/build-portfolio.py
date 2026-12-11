@@ -7,6 +7,8 @@ Output: public/portfolio/{cv,pages}/NN.jpg, the two PDFs, and the list in pages.
 
 Run:  python scripts/build-portfolio.py --cv <cv.pdf> --portfolio <portfolio.pdf>
       (either one alone rebuilds only that document; --width and --quality are optional)
+      --withhold 7-9,14 leaves those portfolio pages out of the website and of the downloadable
+      PDF (for drawings that may not be published); the panel shows a note in their place.
 Needs PyMuPDF (pip install pymupdf) or, without it, poppler's pdftoppm on the PATH.
 """
 import argparse, glob, json, os, re, shutil, subprocess, sys, tempfile
@@ -22,9 +24,35 @@ ap.add_argument('--cv')
 ap.add_argument('--portfolio')
 ap.add_argument('--width', type=int, default=2000, help='pixel width of each landscape page image')
 ap.add_argument('--quality', type=int, default=84)
+ap.add_argument('--withhold', default='', help='portfolio pages to leave out, e.g. 7-9,14')
 args = ap.parse_args()
 if not (args.cv or args.portfolio):
     ap.error('give --cv, --portfolio or both')
+
+
+withheld = set()
+for part in filter(None, args.withhold.replace(' ', '').split(',')):
+    a, _, b = part.partition('-')
+    withheld.update(range(int(a), int(b or a) + 1))
+
+
+def copy_pdf(src, dst, skip):
+    """Copy the PDF, without the pages in `skip` (1-based)."""
+    if not skip:
+        shutil.copyfile(src, dst)
+        return
+    try:
+        import fitz
+        doc = fitz.open(src)
+        doc.select([i for i in range(len(doc)) if i + 1 not in skip])
+        doc.save(dst, garbage=4, deflate=True)
+    except ImportError:
+        from pypdf import PdfReader, PdfWriter
+        out = PdfWriter()
+        for i, page in enumerate(PdfReader(src).pages, 1):
+            if i not in skip:
+                out.add_page(page)
+        out.write(dst)
 
 
 def render(pdf, width):
@@ -66,16 +94,26 @@ for key, pdf in (('cv', args.cv), ('portfolio', args.portfolio)):
     out = os.path.join(ROOT, folder)
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
-    pages = []
+    skip = withheld if key == 'portfolio' else set()
+    pages, total = [], 0
     for n, im in enumerate(render(pdf, args.width), 1):
+        total = n
+        if n in skip:
+            # one note for a run of withheld pages: {"withheld": [first, last]}
+            if pages and 'withheld' in pages[-1] and pages[-1]['withheld'][1] == n - 1:
+                pages[-1]['withheld'][1] = n
+            else:
+                pages.append({'withheld': [n, n]})
+            continue
         name = f'{n:02d}.jpg'
         im.save(os.path.join(out, name), 'JPEG', quality=args.quality, optimize=True, progressive=True)
-        pages.append({'src': f'portfolio/{folder}/{name}', 'w': im.width, 'h': im.height})
-    if not pages:
+        pages.append({'n': n, 'src': f'portfolio/{folder}/{name}', 'w': im.width, 'h': im.height})
+    if not total:
         sys.exit('No pages found in ' + pdf)
-    shutil.copyfile(pdf, os.path.join(ROOT, pdf_name))
-    docs[key] = {'pdf': 'portfolio/' + pdf_name, 'pages': pages}
-    size = sum(os.path.getsize(os.path.join(out, os.path.basename(p['src']))) for p in pages) / 1e6
-    print(f'{key}: {len(pages)} pages, {size:.1f} MB of images, PDF copied as {pdf_name}')
+    copy_pdf(pdf, os.path.join(ROOT, pdf_name), skip)
+    docs[key] = {'pdf': 'portfolio/' + pdf_name, 'total': total, 'pages': pages}
+    shown = [p for p in pages if 'src' in p]
+    size = sum(os.path.getsize(os.path.join(out, os.path.basename(p['src']))) for p in shown) / 1e6
+    print(f'{key}: {len(shown)} of {total} pages shown, {size:.1f} MB of images, PDF copied as {pdf_name}')
 
 open(manifest, 'w', encoding='utf-8', newline='\n').write(HEAD + json.dumps(docs, indent=1) + ';\n')

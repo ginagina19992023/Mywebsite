@@ -448,10 +448,10 @@ function setView(view, part) {
   $('#view-switch').setAttribute('aria-label', home ? 'Open Pages specimen wall' :
     view === 'pages' ? 'Open metallic gallery' : 'Return to Pages specimen wall');
   $('#collection-label').textContent = view === 'apply' ? 'FOR TESLA' : view === 'gallery' ? 'THE MATERIAL INDEX' : 'THE HERBARIUM';
-  $('#collection-title').textContent = view === 'apply' ? 'CV and portfolio.' : view === 'gallery' ? 'A tapestry of work.' : 'Collected, over time.';
-  $('#collection-description').textContent = view === 'apply' ? 'Curriculum vitae first, then selected work. Everything else is in Pages and Gallery.'
+  $('#collection-title').textContent = view === 'apply' ? 'Portfolio.' : view === 'gallery' ? 'A tapestry of work.' : 'Collected, over time.';
+  $('#collection-description').textContent = view === 'apply' ? 'Cover letter, professional path and selected work. Everything else is in Pages and Gallery.'
     : 'A practice branching across spaces, systems and experiences.';
-  // The application view (CV + portfolio) is index.html#tesla; in it no discipline is selected.
+  // The application view (the portfolio PDF) is index.html#tesla; in it no discipline is selected.
   if (view === 'apply') {
     if (location.hash !== '#tesla') history.replaceState(null, '', '#tesla');
     document.querySelectorAll('#module-nav button').forEach(b => b.setAttribute('aria-pressed', 'false'));
