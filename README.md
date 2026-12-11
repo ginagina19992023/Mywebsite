@@ -49,7 +49,7 @@ Gallery 选中某个类别时，每个作品显示自己的封面页；鼠标移
 主页里的第四个视图，地址 `index.html#tesla`。顶栏、左侧栏和 Gallery 完全一样，中间的网格换成一个文档面板，里面是投递用作品集 PDF 的每一页（封面、cover letter、经历、项目）。首屏顶部的 `#apply-card`（“FOR TESLA / Portfolio”）打开它；面板上方的 All / Architecture / … 会跳到 Pages 对应的类别。
 
 - 放文件：`python scripts/build-portfolio.py --portfolio <作品集.pdf>`（需要 PyMuPDF 或 poppler）。脚本把每页渲染成 JPG 放进 `public/portfolio/pages/`，把 PDF 复制成下载文件，并写出页面清单 `public/portfolio/pages.js`。之后提交并推送到 `main`。另有 `--cv <CV.pdf>`，会在作品集前面多放一份单独的 CV。
-- 不公开的页：`--withhold 7-9` 会把这些页从网页和下载用的 PDF 里都去掉，面板里原位置显示一行说明。**这个仓库是公开的**，标了“需雇主许可”的图不要放进来。现在的版本就是用 `--withhold 7-9` 生成的。
+- 不公开的页：`--withhold 7-9` 会把这些页从网页和下载用的 PDF 里都去掉，面板里原位置显示一行说明。**这个仓库是公开的**，标了“需雇主许可”的图不要放进来。现在的版本放了全部 28 页。
 - 清单为空时（没放任何 PDF），首屏入口自动隐藏。
 - 换公司：改 `public/index.html` 里 `#apply-card` 的 “FOR TESLA”，以及 `public/botanical.js` 的 `setView` 里那一处 `'FOR TESLA'`。
 - 手机浏览器不能在网页里显示 PDF，所以面板里放的是每一页的图片；点任意一页会在新标签页打开大图，右上角是 PDF 下载。

@@ -41,10 +41,22 @@ const ApplyDocs = {
     "h": 1414
    },
    {
-    "withheld": [
-     7,
-     9
-    ]
+    "n": 7,
+    "src": "portfolio/pages/07.jpg",
+    "w": 2000,
+    "h": 1414
+   },
+   {
+    "n": 8,
+    "src": "portfolio/pages/08.jpg",
+    "w": 2000,
+    "h": 1414
+   },
+   {
+    "n": 9,
+    "src": "portfolio/pages/09.jpg",
+    "w": 2000,
+    "h": 1414
    },
    {
     "n": 10,
