@@ -3,21 +3,45 @@
 // Application view of the home page (index.html#tesla): the portfolio (and a CV, if one is built in), as stacked page images
 // inside one panel. The pages come from portfolio/pages.js, written by scripts/build-portfolio.py.
 (() => {
-  const docs = typeof ApplyDocs === 'undefined' ? {} : ApplyDocs;
-  const order = [['cv', 'CV'], ['portfolio', 'Portfolio']].filter(([key]) => docs[key]?.pages?.length);
+  const publicDocs = typeof ApplyDocs === 'undefined' ? {} : ApplyDocs;
   const holder = document.querySelector('#apply-docs');
   const tabs = document.querySelector('#apply-tabs');
   const count = document.querySelector('#apply-count');
   const pdf = document.querySelector('#apply-pdf');
+  const bar = document.querySelector('.apply-bar');
   const two = n => String(n).padStart(2, '0');
+  let middle = null, shown = '';
+
+  // The entry on the opening view exists only when the public copy has pages.
+  const has = docs => ['cv', 'portfolio'].some(key => docs[key]?.pages?.length);
+  if (!has(publicDocs)) document.querySelector('#apply-card').hidden = true;
+
+  // index.html#portfolio-<digits> is an unlisted copy: its page list lives in that folder and is
+  // loaded only for that address. Anything else (or a wrong number) gets the public copy.
+  function load() {
+    const coded = location.hash.match(/^#(portfolio-\d+)$/);
+    const want = coded ? coded[1] : 'public';
+    if (want === shown) return;
+    shown = want;
+    if (!coded) { render(publicDocs); return; }
+    const script = document.createElement('script');
+    script.src = coded[1] + '/pages.js';
+    script.onload = () => render(ApplyDocs);
+    script.onerror = () => render(publicDocs);
+    document.head.append(script);
+  }
+
+  function render(docs) {
+  middle?.disconnect();
+  holder.replaceChildren(); tabs.replaceChildren();
+  const order = [['cv', 'CV'], ['portfolio', 'Portfolio']].filter(([key]) => docs[key]?.pages?.length);
+  bar.hidden = !order.length;
 
   if (!order.length) {
-    // Nothing built in yet: no entry on the opening view, and a plain note if someone follows the link.
-    document.querySelector('#apply-card').hidden = true;
-    document.querySelector('.apply-bar').hidden = true;
+    // Nothing built in yet: a plain note if someone follows the link.
     const note = document.createElement('p');
     note.className = 'apply-empty';
-    note.textContent = 'CV AND PORTFOLIO ARE BEING UPDATED.';
+    note.textContent = 'THE PORTFOLIO IS BEING UPDATED.';
     holder.append(note);
     return;
   }
@@ -28,7 +52,7 @@
     pdf.href = docs[key].pdf;
     tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.doc === key)));
   }
-  const middle = 'IntersectionObserver' in window
+  middle = 'IntersectionObserver' in window
     ? new IntersectionObserver(entries => {
         for (const e of entries) if (e.isIntersecting) show(e.target.dataset.doc, e.target.dataset.label, +e.target.dataset.n, +e.target.dataset.total);
       }, {rootMargin: '-50% 0px -50% 0px'})
@@ -76,4 +100,8 @@
     tabs.append(tab);
   });
   show(order[0][0], order[0][1], 1, docs[order[0][0]].total || docs[order[0][0]].pages.length);
+  }
+
+  load();
+  addEventListener('hashchange', load);
 })();

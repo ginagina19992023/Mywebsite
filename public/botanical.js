@@ -431,6 +431,8 @@ canvas.addEventListener('keydown', event => {
 
 const glyphs={P:['11110','10001','10001','11110','10000','10000','10000'],A:['01110','10001','10001','11111','10001','10001','10001'],G:['01111','10000','10000','10111','10001','10001','01110'],E:['11111','10000','10000','11110','10000','10000','11111'],S:['01111','10000','10000','01110','00001','00001','11110'],L:['10000','10000','10000','10000','10000','10000','11111'],R:['11110','10001','10001','11110','10100','10010','10001'],Y:['10001','10001','01010','00100','00100','00100','00100'],F:['11111','10000','10000','11110','10000','10000','10000'],O:['01110','10001','10001','10001','10001','10001','01110'],W:['10001','10001','10001','10101','10101','11011','10001']};
 function word(text){const c=$('#dot-word'),cx=c.getContext('2d');cx.clearRect(0,0,c.width,c.height);const step=Math.min(7,260/(text.length*6)),left=(c.width-text.length*6*step)/2;cx.fillStyle=PortfolioTheme.dark?'#e0e8f0':'#333c34';[...text.toUpperCase()].forEach((ch,i)=>(glyphs[ch]||glyphs.E).forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1'){cx.beginPath();cx.arc(left+(i*6+x)*step,8+y*step,step*.21,0,Math.PI*2);cx.fill();}})));}
+// #tesla is the public copy; #portfolio-<digits> is an unlisted full copy (see apply.js).
+const applyHash = /^#(tesla|portfolio-\d+)$/;
 function setView(view, part) {
   state.view = view;
   document.body.dataset.view = view;
@@ -453,10 +455,10 @@ function setView(view, part) {
     : 'A practice branching across spaces, systems and experiences.';
   // The application view (the portfolio PDF) is index.html#tesla; in it no discipline is selected.
   if (view === 'apply') {
-    if (location.hash !== '#tesla') history.replaceState(null, '', '#tesla');
+    if (!applyHash.test(location.hash)) history.replaceState(null, '', '#tesla');
     document.querySelectorAll('#module-nav button').forEach(b => b.setAttribute('aria-pressed', 'false'));
   } else {
-    if (location.hash === '#tesla') history.replaceState(null, '', location.pathname + location.search);
+    if (applyHash.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     if (!home) {
       state.selected = part || 'all';
       filter();
@@ -761,8 +763,9 @@ addEventListener('pageshow',()=>{resetIdle();requestDraw();});
 // Arriving from the About corner flower (index.html#specimen): start docked in the corner and grow to the centre,
 // the same move as the LIVING SPECIMEN button inside this page.
 if(location.hash==='#specimen'&&!reduced.matches){state.flat=1;state.dock=1;history.replaceState(null,'',location.pathname+location.search);requestDraw();}
-function openFromHash(){if(location.hash==='#gallery')setView('gallery');else if(location.hash==='#pages')setView('pages');else if(location.hash==='#tesla')setView('apply');}
+function openFromHash(){if(location.hash==='#gallery')setView('gallery');else if(location.hash==='#pages')setView('pages');else if(applyHash.test(location.hash))setView('apply');}
 $('#apply-card').addEventListener('click',e=>{e.preventDefault();setView('apply');});
 document.querySelectorAll('#apply [data-go]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.go)));
+$('#more-work').addEventListener('click',e=>{e.preventDefault();setView('gallery');});
 if(document.readyState==='complete')setTimeout(openFromHash,0);else addEventListener('load',()=>setTimeout(openFromHash,0));addEventListener('hashchange',openFromHash);
 })();
