@@ -766,6 +766,7 @@ if(location.hash==='#specimen'&&!reduced.matches){state.flat=1;state.dock=1;hist
 function openFromHash(){if(location.hash==='#gallery')setView('gallery');else if(location.hash==='#pages')setView('pages');else if(applyHash.test(location.hash))setView('apply');}
 $('#apply-card').addEventListener('click',e=>{e.preventDefault();setView('apply');});
 document.querySelectorAll('#apply [data-go]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.go)));
-$('#more-work').addEventListener('click',e=>{e.preventDefault();setView('gallery');});
+// More Work lands in Gallery with the collage already turned over to the project covers.
+$('#more-work').addEventListener('click',e=>{e.preventDefault();setView('gallery');if(!state.flip)$('#flip-grid').click();});
 if(document.readyState==='complete')setTimeout(openFromHash,0);else addEventListener('load',()=>setTimeout(openFromHash,0));addEventListener('hashchange',openFromHash);
 })();
