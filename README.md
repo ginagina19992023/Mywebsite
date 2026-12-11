@@ -44,9 +44,11 @@
 
 Gallery 选中某个类别时，每个作品显示自己的封面页；鼠标移上去才出现原拼贴图中对应的模块和粒子效果。单文件 `preview.html` 不内嵌这些图片。
 
-## 投递专页（CV + Portfolio）
+## 投递视图（CV + Portfolio）
 
-`public/portfolio/` 是给投递用的独立页面：先是 CV，再是作品集 PDF 的每一页，滑到底是网站入口和全部项目封面。主页首屏顶部的 `#apply-card`（“FOR TESLA / CV + Portfolio”）链接到它。页面带 `noindex`，不会被搜索引擎收录。
+主页里的第四个视图，地址 `index.html#tesla`。顶栏、左侧栏和 Gallery 完全一样，中间的网格换成一个文档面板：先是 CV，再是作品集 PDF 的每一页。首屏顶部的 `#apply-card`（“FOR TESLA / CV + Portfolio”）打开它；面板上方的 All / Architecture / … 会跳到 Pages 对应的类别。
 
-- 换文件：`python scripts/build-portfolio.py --cv <CV.pdf> --portfolio <作品集.pdf>`（需要 PyMuPDF 或 poppler；只给其中一个就只重建那一段）。脚本把每页渲染成 JPG，把 PDF 复制成下载文件，并改写 `portfolio/index.html` 里的页面列表。之后提交并推送到 `main`。
-- 换公司：改 `public/index.html` 里 `#apply-card` 的 “FOR TESLA”，以及 `public/portfolio/index.html` 里的两处 “For Tesla”。不投的时候删掉 `#apply-card` 那一行即可。
+- 放文件：`python scripts/build-portfolio.py --cv <CV.pdf> --portfolio <作品集.pdf>`（需要 PyMuPDF 或 poppler；只给其中一个就只重建那一份）。脚本把每页渲染成 JPG 放进 `public/portfolio/`，把 PDF 复制成下载文件，并写出页面清单 `public/portfolio/pages.js`。之后提交并推送到 `main`。
+- 清单为空时（没放任何 PDF），首屏入口自动隐藏。
+- 换公司：改 `public/index.html` 里 `#apply-card` 的 “FOR TESLA”，以及 `public/botanical.js` 的 `setView` 里那一处 `'FOR TESLA'`。
+- 手机浏览器不能在网页里显示 PDF，所以面板里放的是每一页的图片；点任意一页会在新标签页打开大图，右上角是原 PDF 下载。

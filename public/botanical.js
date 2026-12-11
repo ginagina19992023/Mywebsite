@@ -441,16 +441,26 @@ function setView(view, part) {
   $('#modules').hidden = view !== 'pages';
   $('#tile-grid').hidden = view !== 'gallery';
   $('#flip-grid').hidden = view !== 'gallery';
+  $('#apply').hidden = view !== 'apply';
   if (view !== 'pages') document.body.style.removeProperty('--page-bg');
   $('#view-word').textContent = view === 'pages' ? 'Gallery' : 'Pages';
   word($('#view-word').textContent);
   $('#view-switch').setAttribute('aria-label', home ? 'Open Pages specimen wall' :
     view === 'pages' ? 'Open metallic gallery' : 'Return to Pages specimen wall');
-  $('#collection-label').textContent = view === 'gallery' ? 'THE MATERIAL INDEX' : 'THE HERBARIUM';
-  $('#collection-title').textContent = view === 'gallery' ? 'A tapestry of work.' : 'Collected, over time.';
-  if (!home) {
-    state.selected = part || 'all';
-    filter();
+  $('#collection-label').textContent = view === 'apply' ? 'FOR TESLA' : view === 'gallery' ? 'THE MATERIAL INDEX' : 'THE HERBARIUM';
+  $('#collection-title').textContent = view === 'apply' ? 'CV and portfolio.' : view === 'gallery' ? 'A tapestry of work.' : 'Collected, over time.';
+  $('#collection-description').textContent = view === 'apply' ? 'Curriculum vitae first, then selected work. Everything else is in Pages and Gallery.'
+    : 'A practice branching across spaces, systems and experiences.';
+  // The application view (CV + portfolio) is index.html#tesla; in it no discipline is selected.
+  if (view === 'apply') {
+    if (location.hash !== '#tesla') history.replaceState(null, '', '#tesla');
+    document.querySelectorAll('#module-nav button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  } else {
+    if (location.hash === '#tesla') history.replaceState(null, '', location.pathname + location.search);
+    if (!home) {
+      state.selected = part || 'all';
+      filter();
+    }
   }
   gesture = null;
   cursor.impulse = cursor.target = 0;
@@ -536,7 +546,7 @@ const slideWatch = new IntersectionObserver(entries => {
   for (const e of entries) e.target.classList.toggle('is-current', e.isIntersecting);
   for (const e of entries) if (e.isIntersecting) document.body.style.setProperty('--page-bg', `var(--cat-${e.target.dataset.category})`);
 }, {rootMargin: '-45% 0px -45% 0px', threshold: 0}); // current = the slide crossing the middle of the screen, however tall it is
-function build(){const nav=$('#module-nav');nav.replaceChildren();for(const [id,name] of [['all','All'],...disciplines.map(d=>[d.id,d.name])]){const b=document.createElement('button');b.dataset.filter=id;b.textContent=name;b.setAttribute('aria-pressed',String(id===state.selected));b.addEventListener('click',()=>{state.selected=id;filter();setNavOpen(false);});nav.append(b);}
+function build(){const nav=$('#module-nav');nav.replaceChildren();for(const [id,name] of [['all','All'],...disciplines.map(d=>[d.id,d.name])]){const b=document.createElement('button');b.dataset.filter=id;b.textContent=name;b.setAttribute('aria-pressed',String(id===state.selected));b.addEventListener('click',()=>{if(state.view==='apply'){setView('pages',id==='all'?undefined:id);return;}state.selected=id;filter();setNavOpen(false);});nav.append(b);}
 $('#modules').replaceChildren();$('#tile-grid').replaceChildren();thumbnails.clear();let idx=0;
 // The hand collage is cut into side x side cells: the smallest square (at least 3 x 3) that holds every project.
 const total=disciplines.reduce((n,d)=>n+d.works.length,0),side=Math.max(3,Math.ceil(Math.sqrt(total)));
@@ -751,6 +761,8 @@ addEventListener('pageshow',()=>{resetIdle();requestDraw();});
 // Arriving from the About corner flower (index.html#specimen): start docked in the corner and grow to the centre,
 // the same move as the LIVING SPECIMEN button inside this page.
 if(location.hash==='#specimen'&&!reduced.matches){state.flat=1;state.dock=1;history.replaceState(null,'',location.pathname+location.search);requestDraw();}
-function openFromHash(){if(location.hash==='#gallery')setView('gallery');else if(location.hash==='#pages')setView('pages');}
+function openFromHash(){if(location.hash==='#gallery')setView('gallery');else if(location.hash==='#pages')setView('pages');else if(location.hash==='#tesla')setView('apply');}
+$('#apply-card').addEventListener('click',e=>{e.preventDefault();setView('apply');});
+document.querySelectorAll('#apply [data-go]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.go)));
 if(document.readyState==='complete')setTimeout(openFromHash,0);else addEventListener('load',()=>setTimeout(openFromHash,0));addEventListener('hashchange',openFromHash);
 })();

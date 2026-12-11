@@ -312,7 +312,7 @@ body[data-view=gallery] .metal-card.turning{transform:rotateY(90deg)!important;t
 #about-card .ac-photo{view-transition-name:portrait}
 
 /* ── Application entry: one label at the top of the opening view, drawn like the flower's own labels.
-   It leads to portfolio/ (CV, then the portfolio PDF pages). */
+   It opens the application view (index.html#tesla): CV, then the portfolio PDF pages. */
 #apply-card{position:fixed;left:50%;top:60px;translate:-50% 0;z-index:9;display:grid;gap:1px;min-width:168px;padding:6px 12px 7px;
   border:1px solid var(--ink);background:var(--paper);color:var(--ink);text-decoration:none;text-align:left}
 #apply-card small{font:9px 'Courier New',monospace;letter-spacing:.14em;color:var(--annotation)}
@@ -321,6 +321,45 @@ body[data-view=gallery] .metal-card.turning{transform:rotateY(90deg)!important;t
 #apply-card:hover,#apply-card:focus-visible{background:var(--ink);color:var(--paper)}
 #apply-card:hover small,#apply-card:focus-visible small{color:inherit}
 #apply-card:hover i{translate:2px -2px}
-body:not([data-view=flower]) #apply-card{display:none}
+body:not([data-view=flower]) #apply-card,#apply-card[hidden]{display:none}
 @media(max-width:760px){#apply-card{top:78px;min-width:150px;padding:5px 10px 6px}#apply-card span{font-size:13px}}
 @media(prefers-reduced-motion:reduce){#apply-card i{transition:none}}
+
+/* ── Application view (body[data-view=apply]): the Gallery's frame with a document in place of the grid.
+   The PDF pages are images, stacked inside one ruled panel with a small viewer bar. */
+body[data-view=apply] .collection-heading h1{font-family:Arial,sans-serif;letter-spacing:-.075em}
+@media(min-width:851px){body[data-view=apply] .collection-heading{padding-left:22%;padding-right:7%}body[data-view=apply] #module-nav{margin:0 7% 0 22%}}
+#apply{pointer-events:auto;margin:45px 7% 90px 19%;border:1px solid var(--line);background:var(--surface)}
+@media(min-width:851px){#apply{margin-left:22%}}
+#apply[hidden]{display:none}
+.apply-bar{position:sticky;top:76px;z-index:4;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:10px 14px;
+  border-bottom:1px solid var(--line);background:var(--nav-surface);font:11px 'Courier New',monospace;letter-spacing:.06em}
+.apply-bar:before{content:'';position:absolute;left:-1px;right:-1px;bottom:100%;height:22px;background:var(--paper)}
+.apply-tabs{display:flex;gap:20px}
+.apply-tabs button{padding:3px 0;border:0;background:none;color:var(--muted)}
+.apply-tabs button[aria-pressed=true]{color:var(--selected);border-bottom:1px solid var(--selected)}
+#apply-count{color:var(--muted);white-space:nowrap}
+#apply-pdf{justify-self:end;color:inherit;text-decoration:none}
+#apply-pdf i,.apply-end i{font-style:normal}
+#apply-pdf:hover,.apply-tabs button:hover{color:var(--ink)}
+#apply-docs{display:grid;gap:18px;padding:18px}
+.apply-doc{display:grid;gap:18px;scroll-margin-top:130px}
+.apply-doc h2{margin:14px 0 0;font:10px 'Courier New',monospace;letter-spacing:.12em;color:var(--muted)}
+.apply-doc:first-child h2{margin-top:0}
+.apply-page{display:block;margin:0 auto;width:100%;line-height:0;border:1px solid var(--line);background:#fff}
+.apply-page.tall{max-width:860px}
+.apply-page img{display:block;width:100%;height:auto}
+:root[data-theme=dark] .apply-page img{filter:brightness(.94)}
+.apply-empty{margin:0;padding:16vh 0;text-align:center;font:11px 'Courier New',monospace;letter-spacing:.08em;color:var(--muted)}
+.apply-end{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:baseline;margin:0;padding:14px;border-top:1px solid var(--line);background:var(--nav-surface);
+  font:11px 'Courier New',monospace;letter-spacing:.06em}
+.apply-end span{margin-right:auto;color:var(--muted)}
+.apply-end button,.apply-end a{padding:0;border:0;background:none;color:inherit;text-decoration:none}
+.apply-end button:hover,.apply-end a:hover{color:var(--selected)}
+@media(max-width:760px){
+  #apply{margin:30px 5% 70px 17%}
+  .apply-bar{top:70px;padding:8px 10px;gap:10px;font-size:10px}
+  .apply-tabs{gap:12px}
+  #apply-docs,.apply-doc{gap:8px}
+  #apply-docs{padding:8px}
+}
