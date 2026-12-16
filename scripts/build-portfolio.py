@@ -15,7 +15,8 @@ Run:  python scripts/build-portfolio.py --out portfolio-<digits> --portfolio <po
       --motion motion.json plays animations over parts of portfolio pages on the website only
       (the PDF keeps its still drawing). motion.json is a list of
       {"page": 14, "src": "anim.gif", "box": [x, y, w, h]}: the box in PDF points from the
-      page's top left, the drawing's frame on that page. GIF, MP4 or MOV; each becomes a
+      page's top left, the drawing's frame on that page; an optional "crop": [x, y, w, h] in
+      the animation's pixels cuts it to the same framing first. GIF, MP4 or MOV; each becomes a
       muted, looping MP4 in <out>/motion/. Needs ffmpeg. Given alone, it only redoes the animations.
 Needs PyMuPDF (pip install pymupdf) or, without it, poppler's pdftoppm on the PATH.
 """
@@ -168,8 +169,9 @@ if args.motion:
         x, y, w, h = m['box']
         name = f'{n:02d}-{i}.mp4'
         # Even dimensions and yuv420p for every phone; at most 1600 px wide; the moov atom first so it starts at once.
+        crop = 'crop={2}:{3}:{0}:{1},'.format(*m['crop']) if m.get('crop') else ''
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(base, m['src']),
-                        '-vf', "scale='min(1600,iw)':-2:flags=lanczos,pad=ceil(iw/2)*2:ceil(ih/2)*2:color=white",
+                        '-vf', crop + "scale='min(1600,iw)':-2:flags=lanczos,pad=ceil(iw/2)*2:ceil(ih/2)*2:color=white",
                         '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', str(m.get('crf', 24)),
                         '-pix_fmt', 'yuv420p', '-movflags', '+faststart', os.path.join(folder, name)], check=True)
         page.setdefault('motion', []).append({
