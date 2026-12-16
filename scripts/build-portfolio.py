@@ -12,6 +12,11 @@ Run:  python scripts/build-portfolio.py --out portfolio-<digits> --portfolio <po
       (either one alone rebuilds only that document; --width and --quality are optional)
       --withhold 7-9,14 leaves those portfolio pages out of the website and of the downloadable
       PDF (for drawings that may not be published); the panel shows a note in their place.
+      --motion motion.json plays animations over parts of portfolio pages on the website only
+      (the PDF keeps its still drawing). motion.json is a list of
+      {"page": 14, "src": "anim.gif", "box": [x, y, w, h]}: the box in PDF points from the
+      page's top left, the drawing's frame on that page. GIF, MP4 or MOV; each becomes a
+      muted, looping MP4 in <out>/motion/. Needs ffmpeg. Given alone, it only redoes the animations.
 Needs PyMuPDF (pip install pymupdf) or, without it, poppler's pdftoppm on the PATH.
 """
 import argparse, glob, json, os, re, shutil, subprocess, sys, tempfile
@@ -28,10 +33,11 @@ ap.add_argument('--portfolio')
 ap.add_argument('--width', type=int, default=2000, help='pixel width of each landscape page image')
 ap.add_argument('--quality', type=int, default=84)
 ap.add_argument('--withhold', default='', help='portfolio pages to leave out, e.g. 7-9,14')
+ap.add_argument('--motion', help='JSON list of animations to play over portfolio pages on the website')
 ap.add_argument('--out', required=True, help='folder under public/, named portfolio-<digits>; the digits are the code in the address')
 args = ap.parse_args()
-if not (args.cv or args.portfolio):
-    ap.error('give --cv, --portfolio or both')
+if not (args.cv or args.portfolio or args.motion):
+    ap.error('give --cv, --portfolio, --motion or more than one')
 if not re.fullmatch(r'portfolio-\d+', args.out):
     ap.error('--out must be portfolio-<digits>: the site opens the portfolio only from such an address')
 ROOT = os.path.join(PUBLIC, args.out)
@@ -123,6 +129,53 @@ for key, pdf in (('cv', args.cv), ('portfolio', args.portfolio)):
     shown = [p for p in pages if 'src' in p]
     size = sum(os.path.getsize(os.path.join(out, os.path.basename(p['src']))) for p in shown) / 1e6
     print(f'{key}: {len(shown)} of {total} pages shown, {size:.1f} MB of images, PDF copied as {pdf_name}')
+
+
+
+def page_size(pdf, n):
+    """Width and height in points of page n (1-based) of the PDF."""
+    try:
+        import fitz
+        r = fitz.open(pdf)[n - 1].rect
+        return r.width, r.height
+    except ImportError:
+        from pypdf import PdfReader
+        box = PdfReader(pdf).pages[n - 1].mediabox
+        return float(box.width), float(box.height)
+
+
+if args.motion:
+    # Animations over parts of pages, on the website only: each source is made a small looping MP4,
+    # and the page in pages.js gets "motion": [{"src", "box": [left, top, width, height] as fractions of the page}].
+    port = docs.get('portfolio')
+    if not port:
+        sys.exit('--motion needs the portfolio: build it first, or give --portfolio as well')
+    if not shutil.which('ffmpeg'):
+        sys.exit('--motion needs ffmpeg on the PATH')
+    pdf = args.portfolio or os.path.join(ROOT, SECTIONS['portfolio'][1])
+    folder = os.path.join(ROOT, 'motion')
+    shutil.rmtree(folder, ignore_errors=True)
+    os.makedirs(folder)
+    for p in port['pages']:
+        p.pop('motion', None)
+    base = os.path.dirname(os.path.abspath(args.motion))
+    for i, m in enumerate(json.load(open(args.motion, encoding='utf-8')), 1):
+        n = int(m['page'])
+        page = next((p for p in port['pages'] if p.get('n') == n), None)
+        if not page:
+            sys.exit(f'--motion: page {n} is not shown on the website')
+        pw, ph = page_size(pdf, n)
+        x, y, w, h = m['box']
+        name = f'{n:02d}-{i}.mp4'
+        # Even dimensions and yuv420p for every phone; at most 1600 px wide; the moov atom first so it starts at once.
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(base, m['src']),
+                        '-vf', "scale='min(1600,iw)':-2:flags=lanczos,pad=ceil(iw/2)*2:ceil(ih/2)*2:color=white",
+                        '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', str(m.get('crf', 24)),
+                        '-pix_fmt', 'yuv420p', '-movflags', '+faststart', os.path.join(folder, name)], check=True)
+        page.setdefault('motion', []).append({
+            'src': f'{args.out}/motion/{name}',
+            'box': [round(v, 5) for v in (x / pw, y / ph, w / pw, h / ph)]})
+        print(f'motion: page {n}, {m["src"]} -> {name}, {os.path.getsize(os.path.join(folder, name)) / 1e6:.1f} MB')
 
 open(manifest, 'w', encoding='utf-8', newline='\n').write(HEAD + json.dumps(docs, indent=1) + ';\n')
 

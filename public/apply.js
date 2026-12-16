@@ -10,7 +10,7 @@
   const pdf = document.querySelector('#apply-pdf');
   const bar = document.querySelector('.apply-bar');
   const two = n => String(n).padStart(2, '0');
-  let middle = null, shown = '';
+  let middle = null, playing = null, shown = '';
 
   // The page list is loaded only for the address that names its folder. A wrong number shows the opening view.
   function load() {
@@ -52,6 +52,19 @@
       }, {rootMargin: '-50% 0px -50% 0px'})
     : null;
 
+  // Animations load when near the screen and play only while on it; not at all if the reader asks for less motion.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  playing?.disconnect();
+  playing = 'IntersectionObserver' in window
+    ? new IntersectionObserver(entries => {
+        for (const {target: v, isIntersecting} of entries) {
+          if (!isIntersecting) { v.pause(); continue; }
+          if (!v.src) v.src = v.dataset.src;
+          v.play().catch(() => {});
+        }
+      }, {rootMargin: '200px 0px'})
+    : null;
+
   order.forEach(([key, label], i) => {
     const pages = docs[key].pages;
     const section = document.createElement('section');
@@ -83,6 +96,18 @@
       img.loading = 'lazy'; img.decoding = 'async';
       img.alt = `${label} page ${n} of ${total}`;
       a.append(img);
+      // Animations over parts of the page (scripts/build-portfolio.py --motion); the still stays underneath.
+      if (page.motion && !still) for (const m of page.motion) {
+        const video = document.createElement('video');
+        video.className = 'apply-motion';
+        Object.assign(video, {muted: true, loop: true, playsInline: true, preload: 'none'});
+        video.setAttribute('muted', ''); video.setAttribute('playsinline', ''); video.setAttribute('aria-hidden', 'true');
+        video.dataset.src = m.src;
+        const [x, y, w, h] = m.box;
+        Object.assign(video.style, {left: x * 100 + '%', top: y * 100 + '%', width: w * 100 + '%', height: h * 100 + '%'});
+        a.append(video);
+        playing ? playing.observe(video) : (video.src = m.src, video.play().catch(() => {}));
+      }
       section.append(a);
       middle?.observe(a);
     });
