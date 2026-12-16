@@ -2,7 +2,7 @@
 var ApplyDocs = {
  "portfolio": {
   "pdf": "portfolio-269740920/Suyang_Meng_Portfolio.pdf",
-  "total": 43,
+  "total": 45,
   "pages": [
    {
     "n": 1,
@@ -259,6 +259,18 @@ var ApplyDocs = {
    {
     "n": 43,
     "src": "portfolio-269740920/pages/43.jpg",
+    "w": 2000,
+    "h": 1414
+   },
+   {
+    "n": 44,
+    "src": "portfolio-269740920/pages/44.jpg",
+    "w": 2000,
+    "h": 1414
+   },
+   {
+    "n": 45,
+    "src": "portfolio-269740920/pages/45.jpg",
     "w": 2000,
     "h": 1414
    }

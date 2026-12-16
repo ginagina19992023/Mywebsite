@@ -159,6 +159,19 @@ const PortfolioWorks = [
     cover: 'works/green-belt/hero.jpg',
     theme: {accent: '#4a7c3a', tint: '#eef3e9'}},
 
+  {slug: 'seiglu', category: 'architecture', title: 'Seiglu',
+    subtitle: '3D scanning / VR reconstruction of an Icelandic turf house',
+    year: '2024', role: 'Point-cloud processing, VR interaction design', context: 'Aalto University', status: 'Complete',
+    tools: ['3D scanning', 'Point clouds', 'Unity', 'C#'],
+    summary: [
+      'Seiglu: Synergies of Turf House Resilience. A VR experience that invites participants to reflect on the fragmentation of a turf house and the way its resilience comes from social, thermal and site-specific forces.',
+      'Point-cloud material of an Icelandic turf house was processed and given interaction logic in Unity and C# for exploration, touch and reconstruction inside an imagined house. Eight scenes lead the player from approach, through listening and gathering the pieces of the house, to a new configuration.'],
+    contribution: ['Processed the point-cloud material and designed the VR interaction logic in Unity and C#.'],
+    highlights: [{n: '8', label: 'scenes, from approach to new configuration'}],
+    process: [{h: 'Scan', t: 'Point-cloud capture and cleanup.'}, {h: 'Stages', t: 'Social, thermal and site-specific layers of resilience.'}, {h: 'Interact', t: 'Explore, touch and rebuild the house.'}],
+    cover: 'works/seiglu/hero.jpg',
+    theme: {accent: '#3f7a8a', tint: '#e7f0f3'}},
+
   // ───────── Immersive
   {slug: 'echo-within', category: 'immersive', title: 'Echo Within',
     subtitle: 'VR puzzle experience',
@@ -175,19 +188,6 @@ const PortfolioWorks = [
       {src: 'works/echo-within/01.jpg', w: 1211, h: 445, caption: 'Level preview and spatial game system. Aalto Media School, Design Virtual Worlds.'}],
     cover: 'works/echo-within/hero.jpg',
     theme: {accent: '#12707a', tint: '#e4f1f2'}},
-
-  {slug: 'seiglu', category: 'immersive', title: 'Seiglu',
-    subtitle: '3D scanning / VR reconstruction of an Icelandic turf house',
-    year: '2024', role: 'Point-cloud processing, VR interaction design', context: 'Aalto University', status: 'Complete',
-    tools: ['3D scanning', 'Point clouds', 'Unity', 'C#'],
-    summary: [
-      'Seiglu: Synergies of Turf House Resilience. A VR experience that invites participants to reflect on the fragmentation of a turf house and the way its resilience comes from social, thermal and site-specific forces.',
-      'Point-cloud material of an Icelandic turf house was processed and given interaction logic in Unity and C# for exploration, touch and reconstruction inside an imagined house. Eight scenes lead the player from approach, through listening and gathering the pieces of the house, to a new configuration.'],
-    contribution: ['Processed the point-cloud material and designed the VR interaction logic in Unity and C#.'],
-    highlights: [{n: '8', label: 'scenes, from approach to new configuration'}],
-    process: [{h: 'Scan', t: 'Point-cloud capture and cleanup.'}, {h: 'Stages', t: 'Social, thermal and site-specific layers of resilience.'}, {h: 'Interact', t: 'Explore, touch and rebuild the house.'}],
-    cover: 'works/seiglu/hero.jpg',
-    theme: {accent: '#3f7a8a', tint: '#e7f0f3'}},
 
   {slug: 'soundscape-incubator', category: 'immersive', title: 'Soundscape Incubator',
     subtitle: 'VR experiment on soundscape, emotion and creativity',
