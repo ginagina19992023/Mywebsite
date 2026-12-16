@@ -2,7 +2,7 @@
 var ApplyDocs = {
  "portfolio": {
   "pdf": "portfolio-463955567/Suyang_Meng_Portfolio.pdf",
-  "total": 36,
+  "total": 37,
   "pages": [
    {
     "n": 1,
@@ -86,27 +86,7 @@ var ApplyDocs = {
     "n": 14,
     "src": "portfolio-463955567/pages/14.jpg",
     "w": 2000,
-    "h": 1414,
-    "motion": [
-     {
-      "src": "portfolio-463955567/motion/14-1.mp4",
-      "box": [
-       0.29694,
-       0.09749,
-       0.64971,
-       0.39835
-      ]
-     },
-     {
-      "src": "portfolio-463955567/motion/14-2.mp4",
-      "box": [
-       0.65683,
-       0.53449,
-       0.28981,
-       0.18657
-      ]
-     }
-    ]
+    "h": 1414
    },
    {
     "n": 15,
@@ -136,18 +116,7 @@ var ApplyDocs = {
     "n": 19,
     "src": "portfolio-463955567/pages/19.jpg",
     "w": 2000,
-    "h": 1414,
-    "motion": [
-     {
-      "src": "portfolio-463955567/motion/19-3.mp4",
-      "box": [
-       0.05392,
-       0.10421,
-       0.71266,
-       0.69921
-      ]
-     }
-    ]
+    "h": 1414
    },
    {
     "n": 20,
@@ -248,6 +217,12 @@ var ApplyDocs = {
    {
     "n": 36,
     "src": "portfolio-463955567/pages/36.jpg",
+    "w": 2000,
+    "h": 1414
+   },
+   {
+    "n": 37,
+    "src": "portfolio-463955567/pages/37.jpg",
     "w": 2000,
     "h": 1414
    }
