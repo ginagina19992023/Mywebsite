@@ -400,13 +400,13 @@ const PortfolioWorks = [
   // ───────── Robotics
   {slug: 'dual-arm-robotic-bartender', category: 'robotics', title: 'Robot Bartender',
     subtitle: 'A robot bartender that looks at you / head design, learned grasping, conversation',
-    year: '2026', role: 'Team member: head and gripper design, system development', context: 'Team Robomates, XLeRobot platform with two SO-101 arms; team in Helsinki, Hangzhou and Taiwan', status: 'Ongoing; tested on the real robot, September 2026',
+    year: '2026', role: 'Project lead: team, head and gripper design, system development, data and testing', context: 'Team Robomates, XLeRobot platform with two SO-101 arms; team in Helsinki, Hangzhou and Taiwan', status: 'Ongoing; tested on the real robot, September 2026',
     tools: ['XLeRobot / SO-101', 'Imitation learning', 'VR teleoperation', 'Speech pipeline', '3D printing', 'three.js', 'Python'],
     summary: [
       'Not a drink machine: a robot that looks at you. Other bar robots race for speed and replay a recorded path. Ours lifts its head to look at the guest, talks, shows how it feels, and learns its arm movements from examples.',
       'One drink in three acts. The head looks up, greets the guest, takes the order and reads it back; only a spoken yes lets the arms move. Then the head looks down at the cup and holds still while the arm reaches. The arms place the cup, pour and hand it over, and the head turns back to the guest.',
       'Speech is heard, written down, answered by an AI and spoken back in about two seconds. The AI only proposes the order; a fixed state machine decides when the arm moves.'],
-    contribution: ['Designed the head, Lico (one round eye, a camera and light tubes that show its mood), after comparing three head concepts, and the gripper: a longer soft Fin-Ray finger with a fingertip clip, printed in TPU. Worked remotely from Hangzhou on the system and the interactive head demo; the robot is in Helsinki.'],
+    contribution: ['Led Team Robomates from concept to third place in the Summer Robotics Challenge in Finland, then to a robotics exhibition. Set up the data workflow (82 datasets of demonstrations and evaluation runs, each trial reviewed); when the first grasping policy failed 0 of 14, found that the examples were recorded unevenly and re-recorded them, and the same code reached 6 of 6.', 'Designed the head, Lico (one round eye, a camera and light tubes that show its mood), after comparing three head concepts, and the gripper: a longer soft Fin-Ray finger with a fingertip clip, printed in TPU. Worked remotely from Hangzhou on the system and the interactive head demo; the robot is in Helsinki.'],
     highlights: [{n: '6 / 6', label: 'right arm grasps the cup it practised with'}, {n: '15 / 20', label: 'left arm, best setting'}, {n: '54', label: 'demonstrations for the left arm, 13,693 camera frames'}, {n: '7,000 km', label: 'between the team and the robot'}],
     process: [
       {h: 'Look', t: 'Three head concepts: Barley, Cyborg and Lico. Lico was built: mood is shown by light, not by a face.'},
@@ -418,7 +418,7 @@ const PortfolioWorks = [
     coverVideo: {src: 'works/dual-arm-robotic-bartender/v-live.mp4', poster: 'works/dual-arm-robotic-bartender/v-live.jpg', caption: 'Live demo, recorded on the day: the robot takes the order, pours and hands the drink over (3 min 26 s, with sound).'},
     aside: 0,
     images: [
-      {src: 'works/dual-arm-robotic-bartender/award.jpg', w: 1280, h: 718, caption: '3rd place, Team Robomates, 1,250 euros.'},
+      {src: 'works/dual-arm-robotic-bartender/award.jpg', w: 1280, h: 718, caption: '3rd place in the Summer Robotics Challenge, Finland: Team Robomates, 1,250 euros.'},
       {src: 'works/dual-arm-robotic-bartender/seq.jpg', w: 1590, h: 1020, caption: 'The live demo in ten steps, from greeting the guest to handing the drink over, with what drives each step and which part is learned.'},
       {embed: 'works/dual-arm-robotic-bartender/head-demo.html', src: 'works/dual-arm-robotic-bartender/real-head.jpg', w: 16, h: 10, caption: 'Interactive head and body: play the twelve-step service story, turn and tilt the head, explode the parts, see through the shell, click any part to learn what it does. Drag to rotate; F for fullscreen.'},
       {video: 'works/dual-arm-robotic-bartender/v-vr.mp4', src: 'works/dual-arm-robotic-bartender/v-vr.jpg', w: 960, h: 540, caption: 'Teaching it: through the VR headset, the controllers drive the arm and the pink gripper live; every move is recorded as a lesson.'},
