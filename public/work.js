@@ -155,6 +155,14 @@
         f.classList.add('video'); f.append(frame, cap); wall.append(f);
         return;
       }
+      if (fig.video && fig.sound) {
+        // A recording with sound: plays on request, with controls.
+        const v = el('video'); v.src = fig.video; v.poster = fig.src; v.controls = true; v.playsInline = true;
+        v.preload = 'metadata'; v.width = fig.w; v.height = fig.h;
+        v.setAttribute('aria-label', fig.caption || work.title);
+        f.classList.add('video'); f.append(v, cap); wall.append(f);
+        return;
+      }
       if (fig.video) {
         // Short silent loops play inline; the poster doubles as the lightbox image.
         const v = el('video'); v.src = fig.video; v.poster = fig.src; v.muted = true; v.loop = true; v.playsInline = true;

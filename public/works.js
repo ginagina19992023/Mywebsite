@@ -110,6 +110,13 @@ const PortfolioWorks = [
       {h: 'Fusion', t: 'Twist, punch and merge studies where new volumes meet old arches.'},
       {h: 'Space', t: 'Level plans and a section of the interior streetscape.'}],
     cover: 'works/the-townhub/hero.jpg',
+    images: [
+      {src: 'works/the-townhub/01.jpg', w: 1500, h: 1061, caption: 'Sydney Town Hall reimagined as a post-colonial democracy centre. October 2022.'},
+      {src: 'works/the-townhub/02.jpg', w: 1500, h: 1061, caption: 'The colonial facade read as division, then as container.'},
+      {src: 'works/the-townhub/03.jpg', w: 1500, h: 1061, caption: 'Formal analytical investigation: facade as interface, container and fusion.'},
+      {src: 'works/the-townhub/04.jpg', w: 1500, h: 1061, caption: 'Massing models and level 3 plan.'},
+      {src: 'works/the-townhub/06-section.jpg', w: 927, h: 1750, caption: 'Detailed section: the new volumes, in red, set into the existing town hall.'},
+      {src: 'works/the-townhub/05.jpg', w: 1500, h: 1061, caption: 'Exterior and interior renders.'}],
     theme: {accent: '#c0272d', tint: '#f9eaeb'}},
 
   {slug: 'spears-to-hooks', category: 'architecture', title: 'Spears to Hooks',
@@ -332,6 +339,10 @@ const PortfolioWorks = [
     highlights: [{n: '2nd', label: 'prize, AI + Esports Innovation Competition 2025'}],
     process: [], links: [{label: 'Download folder', url: 'https://drive.google.com/drive/folders/15VPpaDM23vx2LUX9fSxCxfCszw-URx5R'}],
     cover: 'works/li-river-echoes/hero.jpg',
+    images: [
+      {video: 'works/li-river-echoes/v-play.mp4', src: 'works/li-river-echoes/v-play.jpg', w: 960, h: 468, sound: true, caption: 'Gameplay video, with sound.'},
+      {src: 'works/li-river-echoes/01.jpg', w: 1600, h: 1711, caption: 'Zhuang visual patterns translated into rhythm notes, gesture cues and mixed-reality elements.'}],
+    aside: 1,
     theme: {accent: '#8a3fa8', tint: '#f3e8f7'}},
 
   {slug: 'the-incompetent-hero', category: 'games', title: 'The Incompetent Hero',
