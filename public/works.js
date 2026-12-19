@@ -37,6 +37,7 @@ const PortfolioWorks = [
       {h: 'Grow', t: 'The wood closes over the building; the earth erodes to its stones.'}],
     cover: 'works/turs-da-terra/cover.jpg',
     images: [
+      {video: 'works/turs-da-terra/film.mp4', src: 'works/turs-da-terra/film.jpg', sound: true, w: 848, h: 480, caption: 'Film (1 min 28 s, with sound): the wood in snow, the landslide, stone and earth worked by hand, the village of Riom, and a performance in a hall among empty chairs.'},
       {src: 'works/turs-da-terra/site-analysis.jpg', w: 1400, h: 1946, caption: 'Site analysis: views from the plot in Riom, with photographs placed around it in the direction of each view.'},
       {src: 'works/turs-da-terra/siteplan.jpg', w: 1600, h: 1127, caption: 'Site plan 1:1000: the hall and its towers at the edge of the village of Riom, with the views from the site.'},
       {video: 'works/turs-da-terra/v-elevation.mp4', src: 'works/turs-da-terra/v-elevation.jpg', w: 1800, h: 602, caption: 'Elevation perspective 1:100: from the finished building with the young trees to the grown wood.'},
