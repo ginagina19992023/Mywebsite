@@ -53,7 +53,7 @@ const PortfolioWorks = [
       {src: 'works/turs-da-terra/atlas-arch.jpg', w: 800, h: 992, caption: 'Atlas, the first weeks: loose stones as formwork inside rammed earth.'},
       {src: 'works/turs-da-terra/stone-core-test.jpg', w: 800, h: 1059, caption: 'Stone core test.'},
       {src: 'works/turs-da-terra/me-test.jpg', w: 800, h: 1313, caption: 'Me with the 1:5 test.'},
-      {src: 'works/turs-da-terra/model.jpg', w: 1152, h: 1200, caption: 'The complete 1:5 model: the rammed-earth tower with its stone core, the timber structure and the gravel roof; the loose stones let out of the tower wall.'},
+      {src: 'works/turs-da-terra/model.jpg', w: 1152, h: 1440, caption: 'The complete 1:5 model: the rammed-earth tower with its stone core, the timber structure and the gravel roof; the loose stones let out of the tower wall.'},
       {src: 'works/turs-da-terra/landslide.jpg', w: 1100, h: 703, caption: 'The reference: a landslide, stones that came down the mountain and now hold the earth.'},
       {src: 'works/turs-da-terra/sketch-3.jpg', w: 2400, h: 1688, caption: 'Pencil drawing (mine): the entrance; each tower is entered from the outside.'},
       {src: 'works/turs-da-terra/sketch-4.jpg', w: 2400, h: 1688, caption: 'Pencil drawing (mine): seated inside a stone tower, under the light falling from the skylight above, watching a performer in the space within.'},
