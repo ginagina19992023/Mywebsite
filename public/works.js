@@ -38,6 +38,8 @@ const PortfolioWorks = [
     cover: 'works/turs-da-terra/cover.jpg',
     images: [
       {video: 'works/turs-da-terra/v-elevation.mp4', src: 'works/turs-da-terra/v-elevation.jpg', w: 1800, h: 602, caption: 'Elevation perspective 1:100: from the finished building with the young trees to the grown wood.'},
+      {src: 'works/turs-da-terra/site-analysis.jpg', w: 1400, h: 1946, caption: 'Site analysis: views from the plot in Riom, with photographs placed around it in the direction of each view.'},
+      {src: 'works/turs-da-terra/siteplan.jpg', w: 1600, h: 1127, caption: 'Site plan 1:1000: the hall and its towers at the edge of the village of Riom, with the views from the site.'},
       {video: 'works/turs-da-terra/v-section.mp4', src: 'works/turs-da-terra/v-section.jpg', w: 1800, h: 786, caption: 'Section A 1:50 through the hall and a tower, on the slope: the trees grow up around the hall.'},
       {src: 'works/turs-da-terra/axon.jpg', w: 1600, h: 693, caption: 'Axonometric of the finished building in its wood.'},
       {src: 'works/turs-da-terra/plan.jpg', w: 1600, h: 1127, caption: 'Floor plan 1:50: the hall, five towers, paths and trees.'},
