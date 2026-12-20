@@ -183,6 +183,29 @@ const PortfolioWorks = [
     cover: 'works/seiglu/hero.jpg',
     theme: {accent: '#3f7a8a', tint: '#e7f0f3'}},
 
+  {slug: 'who-walks-and-who-risks', category: 'architecture', title: 'Who Walks and Who Risks',
+    subtitle: 'Pedestrian behaviour and perceived safety across New York neighbourhoods',
+    year: '2025', role: 'Data annotation, trajectory extraction, urban and census data analysis, drawings', context: 'DigitalFUTURES 2025, M2 Quantum Habitation, with Waishan Qiu (HKU) and Chongyang Ren. Group 2', status: 'Complete; workshop project',
+    tools: ['YOLO tracking', 'Python', 'QGIS', 'Census data', 'Street-view segmentation', 'POI data'],
+    summary: [
+      'Who walks and who risks? The project looks at racial inequity in active-mobility safety in New York City through the way people actually walk.',
+      'Video from 37 traffic cameras at NYC intersections was annotated, and pedestrians were detected and tracked with individual IDs. Walking speed and its stability were compared between camera locations in neighbourhoods of different ethnic composition, and linked in QGIS to census, income, street-view segmentation and points-of-interest data. Walking speed and its stability differ between neighbourhoods, which the team reads as a sign of different perceived safety.'],
+    contribution: ['Worked across the whole pipeline: data annotation, pedestrian trajectory extraction, urban and census data analysis, statistical analysis and the drawings.'],
+    highlights: [{n: '37', label: 'intersection cameras'}, {n: '3', label: 'steps: data, trajectories, analysis'}],
+    process: [
+      {h: 'Collect', t: 'Camera streams, census ethnicity, diversity and income data, street-view images.'},
+      {h: 'Track', t: 'Pedestrians detected and followed frame by frame; trajectories per community.'},
+      {h: 'Relate', t: 'Speed deviation and volatility compared by region, linked to POI and street-view data.'}],
+    images: [
+      {src: 'works/who-walks-and-who-risks/01.jpg', w: 1910, h: 456, caption: 'Who walks and who risks: intersection footage from New York City.'},
+      {src: 'works/who-walks-and-who-risks/02.jpg', w: 1940, h: 1050, caption: 'NYC multi-data map: ethnic distribution, income, Shannon–Wiener diversity and white population density. Source: US Census Bureau, ACS 2023 5-year estimates.'},
+      {src: 'works/who-walks-and-who-risks/03.jpg', w: 2000, h: 848, caption: 'Method in three steps: dataset acquisition, pedestrian trajectory recognition and extraction, correlation analysis.'},
+      {src: 'works/who-walks-and-who-risks/04.jpg', w: 2000, h: 2126, caption: 'Tracked pedestrian trajectories and street-view segmentation at the camera locations.'},
+      {src: 'works/who-walks-and-who-risks/05.jpg', w: 2000, h: 831, caption: 'Speed deviation by camera over time, and average speed deviation and behavioural volatility by race-dominated region.'},
+      {src: 'works/who-walks-and-who-risks/06.jpg', w: 2000, h: 831, caption: 'Street-view elements and points of interest around each camera, by region.'}],
+    cover: 'works/who-walks-and-who-risks/cover.jpg',
+    theme: {accent: '#4b5563', tint: '#eef0f2'}},
+
   // ───────── Immersive
   {slug: 'echo-within', category: 'immersive', title: 'Echo Within',
     subtitle: 'VR puzzle experience',
