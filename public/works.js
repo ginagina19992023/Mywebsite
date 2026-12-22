@@ -259,6 +259,27 @@ const PortfolioWorks = [
     cover: 'works/vreeg-memory-palace/01.jpg',
     theme: {accent: '#c9785a', tint: '#fbefe9'}},
 
+  {slug: 'override-ledger', category: 'immersive', title: 'Override Ledger',
+    subtitle: 'How much should AR decide when people place irregular material? / AR guidance, human decisions',
+    year: '2026', role: 'Research question, study design and prototype', context: 'Developed alongside the course Alpine ARchitecture, ETH Zurich (HS2026)', status: 'Prototype; the user study is designed and has not been run',
+    tools: ['three.js', 'Python', 'compas_timber', 'Unity', 'MQTT'],
+    summary: [
+      'Reclaimed beams and quarry stones never match a plan exactly. For each piece the prototype checks length, old cuts and contact, and sorts the step into one of three classes: the program can settle it, a person should check it, or a person has to decide.',
+      'When a person overrules the suggestion, the choice and the reason are recorded. A reason that keeps coming back can become a rule that the next person can read, adopt or delete.',
+      'The map and the card also run inside GeoViewer, the Unity app of the course. Decisions go back over MQTT and are written to a log. Tested in the Unity editor with the sample wall of the course.',
+      'Timber: Hardleaf fabrication file, Gramazio Kohler Research, ETH Zurich. Stones: augmented-stacking dataset, IBOIS, EPFL (Settimi et al., 2022).'],
+    contribution: ['Research question, study design (four levels of AR guidance compared on one placing task), the web prototype and its connection to the course app.'],
+    highlights: [{n: '3', label: 'classes: the program settles it, a person checks, a person decides'}, {n: '4', label: 'levels of AR guidance in the study design'}],
+    process: [],
+    cover: 'works/override-ledger/cover.jpg',
+    aside: 0,
+    images: [
+      {src: 'works/override-ledger/card.jpg', w: 1444, h: 668, caption: 'The handover card in the course app (Unity): why the program cannot settle this joint, and four ways on.'},
+      {src: 'works/override-ledger/fit.jpg', w: 2367, h: 1420, caption: 'One step at a time; the ring under construction, next piece in orange; and the fit at a crossing, computed on the fabrication geometry.'},
+      {src: 'works/override-ledger/wall.jpg', w: 704, h: 398, caption: 'Who decides, stone by stone: green the app, ochre you check, red you decide.'},
+      {src: 'works/override-ledger/stone.jpg', w: 708, h: 570, caption: 'Scanned quarry stones; the next one in orange.'}],
+    links: [], theme: {accent: '#a5551f', tint: '#f4ece4'}},
+
   {slug: 'interactive-vr-loop', category: 'immersive', title: 'Interactive VR Loop',
     subtitle: 'Negotiating feasible design spaces with a given timber stock / material-led design with embodied VR',
     year: '2026', role: 'Master’s thesis: research, method and prototype', context: 'Aalto University, with ETH Zurich exchange (Gramazio Kohler Research, HS2026)', status: 'In progress',

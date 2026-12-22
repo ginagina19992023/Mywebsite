@@ -450,9 +450,11 @@ function setView(view, part) {
   word($('#view-word').textContent);
   $('#view-switch').setAttribute('aria-label', home ? 'Open Pages specimen wall' :
     view === 'pages' ? 'Open metallic gallery' : 'Return to Pages specimen wall');
-  $('#collection-label').textContent = view === 'apply' ? 'FOR TESLA' : view === 'gallery' ? 'THE MATERIAL INDEX' : 'THE HERBARIUM';
+  // Only the two Tesla links carry the name; every other coded link stays neutral.
+  const forTesla = /^#portfolio-(463955567|999310425)$/.test(location.hash);
+  $('#collection-label').textContent = view === 'apply' ? (forTesla ? 'FOR TESLA' : 'SELECTED WORK') : view === 'gallery' ? 'THE MATERIAL INDEX' : 'THE HERBARIUM';
   $('#collection-title').textContent = view === 'apply' ? 'Portfolio.' : view === 'gallery' ? 'A tapestry of work.' : 'Collected, over time.';
-  $('#collection-description').textContent = view === 'apply' ? 'Cover letter, professional path and selected work. Everything else is in Pages and Gallery.'
+  $('#collection-description').textContent = view === 'apply' ? (forTesla ? 'Cover letter, professional path and selected work. Everything else is in Pages and Gallery.' : 'Everything else is in Pages and Gallery.')
     : 'A practice branching across spaces, systems and experiences.';
   // In the portfolio view no discipline is selected.
   if (view === 'apply') {
